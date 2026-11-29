@@ -1,7 +1,7 @@
 //#region imports
+import { Translation } from '@taon-dev/i18n/src';
 import { getStatusCode, HttpStatusEnum, Taon, TaonBaseRepository, TaonRepository } from 'taon/src';
 import { QueryFailedError } from 'taon-typeorm/src';
-import { Translation } from '@taon-dev/i18n/src';
 
 import { TaonSessionUserEntity } from './taon-session-user.entity';
 //#endregion

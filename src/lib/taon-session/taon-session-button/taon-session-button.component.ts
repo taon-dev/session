@@ -151,7 +151,6 @@ export class TaonSessionButtonComponent implements OnInit, OnDestroy {
       });
       const classInstance = instance.componentInstance;
       classInstance.config = this.config;
-
       if (state === TaonSessionState.PROFILE_INFO) {
         this.taonSessionStateService.executeActionForState(classInstance.form);
       }

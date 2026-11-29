@@ -2,6 +2,9 @@
 import { CoreModels } from 'tnp-core/src';
 
 // join interface type here
+import { EnUsTraslationOverrideSrcLibTaonSessionUserTaonSessionUserApiServiceTs } from './taon-session-user-api.service.ts.en-US.i18n.data';
+import { PlPlTraslationOverrideSrcLibTaonSessionUserTaonSessionUserApiServiceTs } from './taon-session-user-api.service.ts.pl-PL.i18n.data';
+import { DeDeTraslationOverrideSrcLibTaonSessionUserTaonSessionUserApiServiceTs } from './taon-session-user-api.service.ts.de-DE.i18n.data';
 import { EnUsTraslationOverrideSrcLibTaonSessionUserTaonSessionUserGroupRepositoryTs } from './taon-session-user-group.repository.ts.en-US.i18n.data';
 import { PlPlTraslationOverrideSrcLibTaonSessionUserTaonSessionUserGroupRepositoryTs } from './taon-session-user-group.repository.ts.pl-PL.i18n.data';
 import { DeDeTraslationOverrideSrcLibTaonSessionUserTaonSessionUserGroupRepositoryTs } from './taon-session-user-group.repository.ts.de-DE.i18n.data';
@@ -14,7 +17,10 @@ import { DeDeTraslationOverrideSrcLibTaonSessionUserTaonSessionUserControllerTs 
 import { EnUsTraslationOverrideSrcLibTaonSessionUserTaonSessionUserRepositoryTs } from './taon-session-user.repository.ts.en-US.i18n.data';
 import { PlPlTraslationOverrideSrcLibTaonSessionUserTaonSessionUserRepositoryTs } from './taon-session-user.repository.ts.pl-PL.i18n.data';
 import { DeDeTraslationOverrideSrcLibTaonSessionUserTaonSessionUserRepositoryTs } from './taon-session-user.repository.ts.de-DE.i18n.data';;
-export type TaonSessionUserOverride = CoreModels.DeepPartial<EnUsTraslationOverrideSrcLibTaonSessionUserTaonSessionUserGroupRepositoryTs 
+export type TaonSessionUserOverride = CoreModels.DeepPartial<EnUsTraslationOverrideSrcLibTaonSessionUserTaonSessionUserApiServiceTs 
+| PlPlTraslationOverrideSrcLibTaonSessionUserTaonSessionUserApiServiceTs 
+| DeDeTraslationOverrideSrcLibTaonSessionUserTaonSessionUserApiServiceTs 
+| EnUsTraslationOverrideSrcLibTaonSessionUserTaonSessionUserGroupRepositoryTs 
 | PlPlTraslationOverrideSrcLibTaonSessionUserTaonSessionUserGroupRepositoryTs 
 | DeDeTraslationOverrideSrcLibTaonSessionUserTaonSessionUserGroupRepositoryTs 
 | EnUsTraslationOverrideSrcLibTaonSessionUserTaonSessionUserIdentityRepositoryTs 

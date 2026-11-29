@@ -50,35 +50,59 @@ msgstr "Passwort speichern"
 msgid "Change Password"
 msgstr ""
 
-#: src/lib/taon-session/taon-session/taon-session-profile/taon-session-profile.component.html:143
+#: src/lib/taon-session/taon-session/taon-session-profile/taon-session-profile.component.html:140
+msgid "Profile"
+msgstr ""
+
+#: src/lib/taon-session/taon-session/taon-session-profile/taon-session-profile.component.html:146
+msgid "First name"
+msgstr ""
+
+#: src/lib/taon-session/taon-session/taon-session-profile/taon-session-profile.component.html:152
+msgid "Last name"
+msgstr ""
+
+#: src/lib/taon-session/taon-session/taon-session-profile/taon-session-profile.component.html:158
+msgid "Telephone"
+msgstr ""
+
+#: src/lib/taon-session/taon-session/taon-session-profile/taon-session-profile.component.html:167
+msgid "Save profile"
+msgstr ""
+
+#: src/lib/taon-session/taon-session/taon-session-profile/taon-session-profile.component.html:174
+msgid "Profile updated."
+msgstr ""
+
+#: src/lib/taon-session/taon-session/taon-session-profile/taon-session-profile.component.html:182
 msgid "Current username"
 msgstr "Aktueller Benutzername"
 
-#: src/lib/taon-session/taon-session/taon-session-profile/taon-session-profile.component.html:150
+#: src/lib/taon-session/taon-session/taon-session-profile/taon-session-profile.component.html:189
 msgid "New username"
 msgstr "Neuer Benutzername"
 
-#: src/lib/taon-session/taon-session/taon-session-profile/taon-session-profile.component.html:157
-#: src/lib/taon-session/taon-session/taon-session-profile/taon-session-profile.component.html:158
+#: src/lib/taon-session/taon-session/taon-session-profile/taon-session-profile.component.html:196
+#: src/lib/taon-session/taon-session/taon-session-profile/taon-session-profile.component.html:197
 msgid "Username must contain between 1 and 255 characters."
 msgstr "Der Benutzername muss zwischen 1 und 255 Zeichen lang sein."
 
-#: src/lib/taon-session/taon-session/taon-session-profile/taon-session-profile.component.html:169
+#: src/lib/taon-session/taon-session/taon-session-profile/taon-session-profile.component.html:208
 msgid "Save username"
 msgstr "Benutzernamen speichern"
 
-#: src/lib/taon-session/taon-session/taon-session-profile/taon-session-profile.component.html:176
+#: src/lib/taon-session/taon-session/taon-session-profile/taon-session-profile.component.html:215
 msgid "Username updated."
 msgstr "Der Benutzername wurde aktualisiert."
 
-#: src/lib/taon-session/taon-session/taon-session-profile/taon-session-profile.component.html:181
+#: src/lib/taon-session/taon-session/taon-session-profile/taon-session-profile.component.html:220
 msgid "Email Addresses"
 msgstr "E-Mail-Adressen"
 
-#: src/lib/taon-session/taon-session/taon-session-profile/taon-session-profile.component.html:183
+#: src/lib/taon-session/taon-session/taon-session-profile/taon-session-profile.component.html:222
 msgid "Your email addresses:"
 msgstr "Ihre E-Mail-Adressen:"
 
-#: src/lib/taon-session/taon-session/taon-session-profile/taon-session-profile.component.html:200
+#: src/lib/taon-session/taon-session/taon-session-profile/taon-session-profile.component.html:239
 msgid "Logout"
 msgstr "Abmelden"

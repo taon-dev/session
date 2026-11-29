@@ -33,12 +33,24 @@ import { TaonSessionUserRoleEntity } from '../taon-session-user/taon-session-use
 export class TaonSessionUserEntity extends TaonBaseAbstractEntity<TaonSessionUserEntity> {
   //#region @websql
   @Index({ unique: true })
-  //#endregion
-
-  //#region @websql
   @Column({ nullable: true, type: 'varchar' })
   //#endregion
   username?: string;
+
+  //#region @websql
+  @Column({ nullable: true, type: 'varchar', length: 100 })
+  //#endregion
+  firstName?: string | null;
+
+  //#region @websql
+  @Column({ nullable: true, type: 'varchar', length: 100 })
+  //#endregion
+  lastName?: string | null;
+
+  //#region @websql
+  @Column({ nullable: true, type: 'varchar', length: 50 })
+  //#endregion
+  telephone?: string | null;
 
   //#region @websql
   @BooleanColumn(true)

@@ -1,11 +1,11 @@
 //#region imports
-import { TaonAuthContextEntity } from '../../../taon-auth-context/taon-auth-context.entity';
 import { AsyncPipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
   EventEmitter,
   inject,
+  OnInit,
   Input,
   Output,
   signal,
@@ -33,10 +33,17 @@ import {
 import { firstValueFrom, map, shareReplay, tap } from 'rxjs';
 import { Taon } from 'taon/src';
 
-import type { GoogleCodeResponse, TaonAuthorizationSchema, TaonSessionConfig } from '../../../index';
+import {
+  type GoogleCodeResponse,
+  type TaonAuthorizationSchema,
+  type TaonSessionConfig,
+} from '../../../index';
+import { TaonAuthContextEntity } from '../../../taon-auth-context/taon-auth-context.entity';
 // import { TaonProfilePictureComponent } from '../../../taon-session/taon-profile/taon-profile-picture/taon-profile-picture.component';
 import { TaonSessionApiService } from '../../../taon-session/taon-session.api.service';
+import { TaonSessionConfigService } from '../../../taon-session/taon-session.config.service';
 import { TaonSessionStateService } from '../../../taon-session/taon-session.state.service';
+import { TaonSessionUserApiService } from '../../../taon-session-user/taon-session-user-api.service';
 import { TaonSessionUserEntity } from '../../../taon-session-user/taon-session-user.entity';
 import { TaonSessionIdentityProvider } from '../../../taon-session-user/taon-session-user.models';
 
@@ -51,6 +58,12 @@ const t = Translation.for(Taon.__FILE_RELATIVE_PATH, Taon.LANG_IMPORT_MAP);
   templateUrl: './taon-session-profile.component.html',
   styleUrls: ['./taon-session-profile.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [
+    TaonSessionUserApiService,
+    TaonSessionApiService,
+    // TaonSessionStateService, // don't add this
+    TaonSessionConfigService,
+  ],
   imports: [
     AsyncPipe,
     RouterOutlet,
@@ -66,7 +79,7 @@ const t = Translation.for(Taon.__FILE_RELATIVE_PATH, Taon.LANG_IMPORT_MAP);
     // TaonProfilePictureComponent,
   ],
 })
-export class TaonSessionProfileComponent {
+export class TaonSessionProfileComponent implements OnInit {
   //#region fields & getters
   t = t.for(this);
 
@@ -76,6 +89,10 @@ export class TaonSessionProfileComponent {
   public config: TaonSessionConfig;
 
   protected readonly taonSessionApiService = inject(TaonSessionApiService);
+
+  protected readonly taonSessionUserApiService = inject(
+    TaonSessionUserApiService,
+  );
 
   public readonly taonSessionStateService = inject(TaonSessionStateService);
 
@@ -94,6 +111,18 @@ export class TaonSessionProfileComponent {
       validators: [Validators.maxLength(255), Validators.pattern(/\S/)],
     }),
   });
+
+  readonly profileForm = new FormGroup({
+    firstName: new FormControl('', { nonNullable: true }),
+    lastName: new FormControl('', { nonNullable: true }),
+    telephone: new FormControl('', { nonNullable: true }),
+  });
+
+  readonly savingProfile = signal(false);
+
+  readonly profileError = signal('');
+
+  readonly profileSaved = signal(false);
 
   readonly passwordForm = new FormGroup({
     email: new FormControl('', {
@@ -321,6 +350,36 @@ export class TaonSessionProfileComponent {
     }
   }
   //#endregion
+
+  ngOnInit() {
+    this.taonSessionUserApiService.ownProfile$().subscribe(profile => {
+      this.profileForm.patchValue({
+        firstName: profile.firstName || '',
+        lastName: profile.lastName || '',
+        telephone: profile.telephone || '',
+      });
+    });
+  }
+
+  async saveProfile(): Promise<void> {
+    this.profileForm.markAllAsTouched();
+    this.profileError.set('');
+    this.profileSaved.set(false);
+    if (this.profileForm.invalid || this.savingProfile()) return;
+    this.savingProfile.set(true);
+    try {
+      const value = this.profileForm.getRawValue();
+      await this.taonSessionUserApiService.updateOwnProfile(value);
+      this.profileSaved.set(true);
+      this.taonSessionStateService.refreshContext();
+    } catch (error: any) {
+      this.profileError.set(
+        error?.message || this.t.gettext('Unable to update profile.'),
+      );
+    } finally {
+      this.savingProfile.set(false);
+    }
+  }
 
   //#region save username
   async saveUsername(): Promise<void> {
