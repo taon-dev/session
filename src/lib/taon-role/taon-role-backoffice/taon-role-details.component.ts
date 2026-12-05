@@ -11,8 +11,8 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 import { MtxGridColumn } from '@ng-matero/extensions/grid';
-import { TaonDatatableComponent } from '@taon-dev/ui/src';
 import { Translation } from '@taon-dev/i18n/src';
+import { TaonDatatableComponent } from '@taon-dev/ui/src';
 import { Taon } from 'taon/src';
 
 import { TaonPermissionChooserComponent } from '../../taon-permission/taon-permission-chooser/taon-permission-chooser.component';

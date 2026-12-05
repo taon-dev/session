@@ -4,18 +4,18 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: src/lib/taon-session-user/taon-session-backoffice-users/taon-session-backoffice-users.component.ts:43
+#: src/lib/taon-session-user/taon-session-backoffice-users/taon-session-backoffice-users.component.ts:44
 msgid "ID"
 msgstr "ID"
 
-#: src/lib/taon-session-user/taon-session-backoffice-users/taon-session-backoffice-users.component.ts:44
+#: src/lib/taon-session-user/taon-session-backoffice-users/taon-session-backoffice-users.component.ts:49
 msgid "Username"
 msgstr "Benutzername"
 
-#: src/lib/taon-session-user/taon-session-backoffice-users/taon-session-backoffice-users.component.ts:46
+#: src/lib/taon-session-user/taon-session-backoffice-users/taon-session-backoffice-users.component.ts:51
 msgid "Actions"
 msgstr "Aktionen"
 
-#: src/lib/taon-session-user/taon-session-backoffice-users/taon-session-backoffice-users.component.ts:53
+#: src/lib/taon-session-user/taon-session-backoffice-users/taon-session-backoffice-users.component.ts:58
 msgid "User details"
 msgstr "Benutzerdetails"

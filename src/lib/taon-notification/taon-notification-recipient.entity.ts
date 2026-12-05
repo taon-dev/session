@@ -1,6 +1,4 @@
 //#region imports
-import { TaonSessionUserEntity } from '../taon-session-user/taon-session-user.entity';
-import { TaonNotificationEntity } from '../taon-notification/taon-notification.entity';
 import {
   Column,
   DateTimeColumn,
@@ -11,6 +9,9 @@ import {
   TaonEntity,
 } from 'taon/src';
 import { _ } from 'tnp-core/src';
+
+import { TaonNotificationEntity } from '../taon-notification/taon-notification.entity';
+import { TaonSessionUserEntity } from '../taon-session-user/taon-session-user.entity';
 
 //#endregion
 

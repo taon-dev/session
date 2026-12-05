@@ -1,7 +1,8 @@
 //#region imports
 import { Routes } from '@angular/router';
-import { TaonRoleApiService } from '../taon-role-api.service';
+
 import { taonBackofficeDetailsResolver } from '../../taon-session/taon-session-backoffice/taon-backoffice-details.resolver';
+import { TaonRoleApiService } from '../taon-role-api.service';
 //#endregion
 
 export const TaonRoleBackofficeRoutes: Routes = [

@@ -3,8 +3,8 @@ import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { Taon, TaonBaseAngularService } from 'taon/src';
 
-import type { TaonNotificationEntity } from './taon-notification.entity';
 import { TaonNotificationController } from './taon-notification.controller';
+import type { TaonNotificationEntity } from './taon-notification.entity';
 
 @Injectable()
 export class TaonNotificationApiService extends TaonBaseAngularService {
@@ -16,9 +16,8 @@ export class TaonNotificationApiService extends TaonBaseAngularService {
     );
   }
 
-  public helloWorld(user:string): Observable<string> {
-    return this.taonNotificationController.helloWord(user).request!().observable.pipe(
-      map(res => res.responseText as string),
-    );
+  public helloWorld(user: string): Observable<string> {
+    return this.taonNotificationController.helloWord(user)
+      .request!().observable.pipe(map(res => res.responseText as string));
   }
 }

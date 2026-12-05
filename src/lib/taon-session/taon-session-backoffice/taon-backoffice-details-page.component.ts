@@ -35,7 +35,9 @@ const t = Translation.for(Taon.__FILE_RELATIVE_PATH, Taon.LANG_IMPORT_MAP);
     @if (detail$ | async; as detail) {
       @switch (detail.kind) {
         @case ('session') {
-          <h2>{{ t.gettext('Session #[[ id ]]', { id: detail.entity.id }) }}</h2>
+          <h2>
+            {{ t.gettext('Session #[[ id ]]', { id: detail.entity.id }) }}
+          </h2>
           <taon-session-details
             [sessionId]="detail.entity.id"
             [detail]="detail.entity"></taon-session-details>

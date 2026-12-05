@@ -1,6 +1,4 @@
 //#region imports
-import { TaonSessionUserEntity } from '../taon-session-user/taon-session-user.entity';
-import { TaonRoleEntity } from '../taon-role/taon-role.entity';
 import {
   Column,
   CreateDateColumn,
@@ -14,6 +12,9 @@ import {
   TaonEntity,
 } from 'taon/src';
 import { _ } from 'tnp-core/src';
+
+import { TaonRoleEntity } from '../taon-role/taon-role.entity';
+import { TaonSessionUserEntity } from '../taon-session-user/taon-session-user.entity';
 
 //#endregion
 

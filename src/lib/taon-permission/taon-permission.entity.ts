@@ -1,5 +1,4 @@
 //#region imports
-import { TaonRolePermissionEntity } from '../taon-role/taon-role-permission.entity';
 import {
   Column,
   CustomColumn,
@@ -10,6 +9,8 @@ import {
   TaonEntity,
 } from 'taon/src';
 import { _ } from 'tnp-core/src';
+
+import { TaonRolePermissionEntity } from '../taon-role/taon-role-permission.entity';
 
 import { TaonPermissionDefaultsValues } from './taon-permission.constants';
 //#endregion

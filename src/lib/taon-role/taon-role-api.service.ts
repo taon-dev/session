@@ -5,8 +5,8 @@ import { Taon, TaonBaseAngularService } from 'taon/src';
 
 import type { TaonPermissionEntity } from '../taon-permission/taon-permission.entity';
 
-import type { TaonRoleEntity } from './taon-role.entity';
 import { TaonRoleController } from './taon-role.controller';
+import type { TaonRoleEntity } from './taon-role.entity';
 
 @Injectable()
 export class TaonRoleApiService extends TaonBaseAngularService {

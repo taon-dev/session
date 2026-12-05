@@ -4,18 +4,18 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: src/lib/taon-session/taon-profile/taon-profile.controller.ts:78
+#: src/lib/taon-session/taon-profile/taon-profile.controller.ts:74
 msgid "Invalid profile picture request"
 msgstr "Invalid profile picture request"
 
-#: src/lib/taon-session/taon-profile/taon-profile.controller.ts:91
+#: src/lib/taon-session/taon-profile/taon-profile.controller.ts:87
 msgid "Only super users can change another user profile picture"
 msgstr "Only super users can change another user profile picture"
 
-#: src/lib/taon-session/taon-profile/taon-profile.controller.ts:100
+#: src/lib/taon-session/taon-profile/taon-profile.controller.ts:96
 msgid "User not found"
 msgstr "User not found"
 
-#: src/lib/taon-session/taon-profile/taon-profile.controller.ts:135
+#: src/lib/taon-session/taon-profile/taon-profile.controller.ts:131
 msgid "You are not authorized to upload many files"
 msgstr ""

@@ -6,8 +6,4 @@ import { _ } from 'tnp-core/src';
 @TaonProvider({
   className: 'TaonRoleProvider',
 })
-export class TaonRoleProvider extends TaonBaseProvider {
-
-
-
-}
+export class TaonRoleProvider extends TaonBaseProvider {}

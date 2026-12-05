@@ -11,7 +11,8 @@ import { TaonRolePermissionEntity } from './taon-role-permission.entity';
   className: 'TaonRolePermissionRepository',
 })
 export class TaonRolePermissionRepository extends TaonBaseRepository<TaonRolePermissionEntity> {
-  entityClassResolveFn: () => typeof TaonRolePermissionEntity = () => TaonRolePermissionEntity;
+  entityClassResolveFn: () => typeof TaonRolePermissionEntity = () =>
+    TaonRolePermissionEntity;
 
   /**
    * TODO remove this demo example method

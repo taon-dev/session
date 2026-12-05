@@ -17,7 +17,8 @@ import { AnythingTestRepository } from './anything-test.repository';
   className: 'AnythingTestController',
 })
 export class AnythingTestController extends TaonBaseCrudController<AnythingTestEntity> {
-  entityClassResolveFn: () => typeof AnythingTestEntity = () => AnythingTestEntity;
+  entityClassResolveFn: () => typeof AnythingTestEntity = () =>
+    AnythingTestEntity;
 
   anythingTestRepository = this.inject(AnythingTestRepository);
 

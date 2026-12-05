@@ -56,9 +56,7 @@ export class TaonGroupController extends TaonBaseCrudController<
     TaonSessionUserGroupRepository,
   );
 
-  protected readonly taonSessionRepository = this.inject(
-    TaonSessionRepository,
-  );
+  protected readonly taonSessionRepository = this.inject(TaonSessionRepository);
 
   //#region  methods & getters / before each request
   protected async beforeEachRequest({

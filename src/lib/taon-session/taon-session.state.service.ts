@@ -4,6 +4,7 @@ import { computed, inject, Injectable } from '@angular/core';
 import { signal } from '@angular/core';
 import { toObservable } from '@angular/core/rxjs-interop';
 import { Level, Log } from 'ng2-logger/src';
+import { HttpResponseError, RestErrorResponseWrapper } from 'ng2-rest/src';
 import {
   BehaviorSubject,
   catchError,
@@ -33,7 +34,6 @@ import {
   TaonLoginErrors,
   TaonSessionState,
 } from './taon-session.models';
-import { HttpResponseError, RestErrorResponseWrapper } from 'ng2-rest/src';
 
 //#endregion
 

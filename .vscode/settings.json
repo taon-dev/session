@@ -1,8 +1,10 @@
 {
-  "json.schemas": [{
-    "fileMatch": ["/taon.jsonc"],
-    "url": "./taon-config.schema.json"
-  }],
+  "json.schemas": [
+    {
+      "fileMatch": ["/taon.jsonc"],
+      "url": "./taon-config.schema.json"
+    }
+  ],
 
   "workbench.colorCustomizations": {
     "activityBar.background": "#4dd5bc",

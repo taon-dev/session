@@ -4,22 +4,22 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: src/lib/taon-session/taon-session-backoffice/taon-backoffice-details-page.component.ts:38
+#: src/lib/taon-session/taon-session-backoffice/taon-backoffice-details-page.component.ts:39
 msgid "Session #[[ id ]]"
 msgstr "Session #[[ id ]]"
 
-#: src/lib/taon-session/taon-session-backoffice/taon-backoffice-details-page.component.ts:46
+#: src/lib/taon-session/taon-session-backoffice/taon-backoffice-details-page.component.ts:48
 msgid "User: [[ username ]] (#[[ id ]])"
 msgstr "User: [[ username ]] (#[[ id ]])"
 
-#: src/lib/taon-session/taon-session-backoffice/taon-backoffice-details-page.component.ts:58
+#: src/lib/taon-session/taon-session-backoffice/taon-backoffice-details-page.component.ts:60
 msgid "Group: [[ name ]] (#[[ id ]])"
 msgstr "Group: [[ name ]] (#[[ id ]])"
 
-#: src/lib/taon-session/taon-session-backoffice/taon-backoffice-details-page.component.ts:69
+#: src/lib/taon-session/taon-session-backoffice/taon-backoffice-details-page.component.ts:71
 msgid "Role: [[ name ]] (#[[ id ]])"
 msgstr "Role: [[ name ]] (#[[ id ]])"
 
-#: src/lib/taon-session/taon-session-backoffice/taon-backoffice-details-page.component.ts:80
+#: src/lib/taon-session/taon-session-backoffice/taon-backoffice-details-page.component.ts:82
 msgid "Permission: [[ name ]] (#[[ id ]])"
 msgstr "Permission: [[ name ]] (#[[ id ]])"

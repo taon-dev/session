@@ -4,22 +4,22 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: src/lib/taon-session/taon-session-backoffice/taon-session-backoffice.component.ts:40
+#: src/lib/taon-session/taon-session-backoffice/taon-session-backoffice.component.ts:42
 msgid "User ID"
 msgstr "ID użytkownika"
 
-#: src/lib/taon-session/taon-session-backoffice/taon-session-backoffice.component.ts:41
+#: src/lib/taon-session/taon-session-backoffice/taon-session-backoffice.component.ts:47
 msgid "Device"
 msgstr "Urządzenie"
 
-#: src/lib/taon-session/taon-session-backoffice/taon-session-backoffice.component.ts:42
+#: src/lib/taon-session/taon-session-backoffice/taon-session-backoffice.component.ts:48
 msgid "IP"
 msgstr "IP"
 
-#: src/lib/taon-session/taon-session-backoffice/taon-session-backoffice.component.ts:44
+#: src/lib/taon-session/taon-session-backoffice/taon-session-backoffice.component.ts:50
 msgid "Actions"
 msgstr "Akcje"
 
-#: src/lib/taon-session/taon-session-backoffice/taon-session-backoffice.component.ts:51
+#: src/lib/taon-session/taon-session-backoffice/taon-session-backoffice.component.ts:57
 msgid "Session details"
 msgstr "Szczegóły sesji"

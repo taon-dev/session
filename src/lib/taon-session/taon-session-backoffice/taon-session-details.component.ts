@@ -23,10 +23,7 @@ const t = Translation.for(Taon.__FILE_RELATIVE_PATH, Taon.LANG_IMPORT_MAP);
   styleUrls: ['./taon-session-backoffice.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DatePipe, RouterLink],
-  providers: [
-    TaonSessionBackofficeApiService,
-    TaonBackofficeNavigationService,
-  ],
+  providers: [TaonSessionBackofficeApiService, TaonBackofficeNavigationService],
 })
 export class TaonSessionDetailsComponent implements OnChanges {
   readonly t = t.for(this);
@@ -35,11 +32,17 @@ export class TaonSessionDetailsComponent implements OnChanges {
 
   @Input() detail?: TaonSessionBackofficeModels.SessionDetails;
 
-  readonly taonBackofficeNavigationService = inject(TaonBackofficeNavigationService);
+  readonly taonBackofficeNavigationService = inject(
+    TaonBackofficeNavigationService,
+  );
 
-  protected readonly taonSessionBackofficeApiService = inject(TaonSessionBackofficeApiService);
+  protected readonly taonSessionBackofficeApiService = inject(
+    TaonSessionBackofficeApiService,
+  );
 
-  readonly session = signal<TaonSessionBackofficeModels.SessionDetails | null>(null);
+  readonly session = signal<TaonSessionBackofficeModels.SessionDetails | null>(
+    null,
+  );
 
   readonly loading = signal(false);
 
@@ -59,9 +62,10 @@ export class TaonSessionDetailsComponent implements OnChanges {
 
   private async loadDetails(requestId: number): Promise<void> {
     try {
-      const detail = await this.taonSessionBackofficeApiService.getSessionDetails(
-        Number(this.sessionId),
-      );
+      const detail =
+        await this.taonSessionBackofficeApiService.getSessionDetails(
+          Number(this.sessionId),
+        );
       if (requestId === this.requestId) {
         this.session.set(detail);
       }

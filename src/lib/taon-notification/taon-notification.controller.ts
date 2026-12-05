@@ -21,9 +21,7 @@ export class TaonNotificationController extends TaonBaseCrudController<TaonNotif
   entityClassResolveFn: () => typeof TaonNotificationEntity = () =>
     TaonNotificationEntity;
 
-  taonNotificationRepository = this.inject(
-    TaonNotificationRepository,
-  );
+  taonNotificationRepository = this.inject(TaonNotificationRepository);
 
   //#region methods & getters / hello world
   /**

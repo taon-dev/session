@@ -7,7 +7,9 @@ export const TaonProfilePictureRoutes: Routes = [
   {
     path: '',
     loadComponent: () =>
-      import('./taon-profile-picture.component').then(m => m.TaonProfilePictureComponent),
+      import('./taon-profile-picture.component').then(
+        m => m.TaonProfilePictureComponent,
+      ),
 
     children: [
       // adminLazyRoute({

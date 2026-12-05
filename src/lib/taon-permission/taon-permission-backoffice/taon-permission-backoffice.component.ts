@@ -1,8 +1,8 @@
 //#region imports
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { MtxGridColumn } from '@ng-matero/extensions/grid';
-import { TaonDatatableComponent } from '@taon-dev/ui/src';
 import { Translation } from '@taon-dev/i18n/src';
+import { TaonDatatableComponent } from '@taon-dev/ui/src';
 import { Taon } from 'taon/src';
 
 import { TaonBackofficeNavigationService } from '../../taon-session/taon-session-backoffice/taon-backoffice-navigation.service';
@@ -19,10 +19,7 @@ const t = Translation.for(Taon.__FILE_RELATIVE_PATH, Taon.LANG_IMPORT_MAP);
   templateUrl: './taon-permission-backoffice.component.html',
   styleUrls: ['./taon-permission-backoffice.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    TaonDatatableComponent,
-    TaonPermissionDetailsComponent,
-  ],
+  imports: [TaonDatatableComponent, TaonPermissionDetailsComponent],
   providers: [TaonPermissionApiService, TaonBackofficeNavigationService],
 })
 export class TaonPermissionBackofficeComponent {

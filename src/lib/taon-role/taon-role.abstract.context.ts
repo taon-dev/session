@@ -1,7 +1,7 @@
 //#region imports
-import { TaonRolePermissionRepository } from '../taon-role/taon-role-permission.repository';
 import { createContext, TaonBaseContext } from 'taon/src';
 
+import { TaonRolePermissionRepository } from '../taon-role/taon-role-permission.repository';
 
 import { TaonRolePermissionEntity } from './taon-role-permission.entity';
 import { TaonRoleController } from './taon-role.controller';

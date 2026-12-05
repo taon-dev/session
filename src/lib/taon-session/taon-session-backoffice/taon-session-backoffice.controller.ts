@@ -1,3 +1,4 @@
+import { Translation } from '@taon-dev/i18n/src';
 import {
   GET,
   Query,
@@ -10,7 +11,6 @@ import {
   HttpStatusEnum,
 } from 'taon/src';
 import { Brackets } from 'taon-typeorm/src';
-import { Translation } from '@taon-dev/i18n/src';
 
 import { TaonAuthContextRepository } from '../../taon-auth-context/taon-auth-context.repository';
 import { TaonSessionUserIdentityRepository } from '../../taon-session-user/taon-session-user-identity.repository';

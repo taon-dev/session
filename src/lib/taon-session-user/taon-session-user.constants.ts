@@ -1,4 +1,5 @@
 import { TaonAuthorizationSchema } from '../index';
+
 import type { TaonSessionUserEntity } from './taon-session-user.entity';
 
 export const TaonSessionUserDefaultsValues =

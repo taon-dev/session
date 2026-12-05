@@ -41,7 +41,9 @@ export class TaonPermissionViewEditComponent {
 
   //#region inject
 
-  protected readonly taonPermissionApiService = inject(TaonPermissionApiService);
+  protected readonly taonPermissionApiService = inject(
+    TaonPermissionApiService,
+  );
 
   //#endregion
 

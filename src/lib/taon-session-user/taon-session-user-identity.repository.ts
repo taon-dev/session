@@ -26,9 +26,7 @@ export class TaonSessionUserIdentityRepository extends TaonBaseRepository<TaonSe
   entityClassResolveFn: () => typeof TaonSessionUserIdentityEntity = () =>
     TaonSessionUserIdentityEntity;
 
-  protected readonly userRepository = this.inject(
-    TaonSessionUserRepository,
-  );
+  protected readonly userRepository = this.inject(TaonSessionUserRepository);
 
   protected readonly sessionProvider = this.inject(TaonSessionProvider);
 
@@ -55,7 +53,9 @@ export class TaonSessionUserIdentityRepository extends TaonBaseRepository<TaonSe
     //#region @websqlFunc
     const normalizedEmail = this.normalizeEmail(email);
     const identities = await manager
-      .getRepository<TaonSessionUserIdentityEntity>(TaonSessionUserIdentityEntity)
+      .getRepository<TaonSessionUserIdentityEntity>(
+        TaonSessionUserIdentityEntity,
+      )
       .find({
         select: { userId: true },
         where: [
@@ -355,9 +355,7 @@ export class TaonSessionUserIdentityRepository extends TaonBaseRepository<TaonSe
     //#endregion
   }
 
-  public async generateUniqueUsername(
-    manager: EntityManager,
-  ): Promise<string> {
+  public async generateUniqueUsername(manager: EntityManager): Promise<string> {
     //#region @websqlFunc
     const users = manager.getRepository<TaonSessionUserEntity>(
       TaonSessionUserEntity,

@@ -1,8 +1,18 @@
 //#region @browser
 import { Injectable, inject } from '@angular/core';
-import { ActivatedRoute, PRIMARY_OUTLET, Router, UrlTree } from '@angular/router';
+import {
+  ActivatedRoute,
+  PRIMARY_OUTLET,
+  Router,
+  UrlTree,
+} from '@angular/router';
 
-export type TaonBackofficeEntity = 'user' | 'group' | 'role' | 'permission' | 'session';
+export type TaonBackofficeEntity =
+  | 'user'
+  | 'group'
+  | 'role'
+  | 'permission'
+  | 'session';
 
 @Injectable()
 export class TaonBackofficeNavigationService {
@@ -19,7 +29,9 @@ export class TaonBackofficeNavigationService {
     //#endregion
 
     const scope = ancestry.find(route =>
-      route.routeConfig?.children?.some(child => child.path === 'authorization'),
+      route.routeConfig?.children?.some(
+        child => child.path === 'authorization',
+      ),
     );
     if (!scope) {
       throw new Error(
@@ -42,8 +54,9 @@ export class TaonBackofficeNavigationService {
           ? ['session']
           : ['authorization', `${entity}s`];
     const [first, ...rest] = [...base, ...target, String(id)];
-    const currentOutlet =
-      this.router.parseUrl(this.router.url).root.children[outletRoot.outlet];
+    const currentOutlet = this.router.parseUrl(this.router.url).root.children[
+      outletRoot.outlet
+    ];
 
     // Match the admin layout: replace only its outlet and retain its base matrix parameters.
     return this.router.createUrlTree([

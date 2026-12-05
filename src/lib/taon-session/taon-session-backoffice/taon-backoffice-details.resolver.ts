@@ -4,12 +4,13 @@ import { ResolveFn } from '@angular/router';
 
 import { TaonGroupApiService } from '../../taon-group/taon-group-api.service';
 import type { TaonGroupEntity } from '../../taon-group/taon-group.entity';
-import { TaonRoleApiService } from '../../taon-role/taon-role-api.service';
-import type { TaonRoleEntity } from '../../taon-role/taon-role.entity';
 import { TaonPermissionApiService } from '../../taon-permission/taon-permission-api.service';
 import type { TaonPermissionEntity } from '../../taon-permission/taon-permission.entity';
+import { TaonRoleApiService } from '../../taon-role/taon-role-api.service';
+import type { TaonRoleEntity } from '../../taon-role/taon-role.entity';
 import { TaonSessionUserApiService } from '../../taon-session-user/taon-session-user-api.service';
 import type { TaonSessionUserEntity } from '../../taon-session-user/taon-session-user.entity';
+
 import { TaonSessionBackofficeApiService } from './taon-session-backoffice.api.service';
 import type { TaonSessionBackofficeModels } from './taon-session-backoffice.models';
 
@@ -33,35 +34,49 @@ export const taonBackofficeDetailsResolver: ResolveFn<
     case 'session':
       detail = {
         kind: 'session',
-        entity: await inject(TaonSessionBackofficeApiService).getSessionDetails(id),
+        entity: await inject(TaonSessionBackofficeApiService).getSessionDetails(
+          id,
+        ),
       };
       break;
     case 'user':
       detail = {
         kind: 'user',
-        entity: (await inject(TaonSessionUserApiService)
-          .taonSessionUserController.getBy(id).request()).body.json,
+        entity: (
+          await inject(TaonSessionUserApiService)
+            .taonSessionUserController.getBy(id)
+            .request()
+        ).body.json,
       };
       break;
     case 'group':
       detail = {
         kind: 'group',
-        entity: (await inject(TaonGroupApiService)
-          .taonGroupController.getBy(id).request()).body.json,
+        entity: (
+          await inject(TaonGroupApiService)
+            .taonGroupController.getBy(id)
+            .request()
+        ).body.json,
       };
       break;
     case 'role':
       detail = {
         kind: 'role',
-        entity: (await inject(TaonRoleApiService)
-          .taonRoleController.getBy(id).request()).body.json,
+        entity: (
+          await inject(TaonRoleApiService)
+            .taonRoleController.getBy(id)
+            .request()
+        ).body.json,
       };
       break;
     case 'permission':
       detail = {
         kind: 'permission',
-        entity: (await inject(TaonPermissionApiService)
-          .taonPermissionController.getBy(id).request()).body.json,
+        entity: (
+          await inject(TaonPermissionApiService)
+            .taonPermissionController.getBy(id)
+            .request()
+        ).body.json,
       };
       break;
     default:

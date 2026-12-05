@@ -5,8 +5,8 @@ import {
   inject,
 } from '@angular/core';
 import { MtxGridColumn } from '@ng-matero/extensions/grid';
-import { TaonDatatableComponent } from '@taon-dev/ui/src';
 import { Translation } from '@taon-dev/i18n/src';
+import { TaonDatatableComponent } from '@taon-dev/ui/src';
 import { Taon } from 'taon/src';
 
 import { TaonBackofficeNavigationService } from '../../taon-session/taon-session-backoffice/taon-backoffice-navigation.service';
@@ -40,7 +40,12 @@ export class TaonSessionBackofficeUsersComponent {
   }
 
   readonly columns: MtxGridColumn[] = [
-    { header: this.t.gettext('ID'), field: 'id', sortable: true, showExpand: true },
+    {
+      header: this.t.gettext('ID'),
+      field: 'id',
+      sortable: true,
+      showExpand: true,
+    },
     { header: this.t.gettext('Username'), field: 'username', sortable: true },
     {
       header: this.t.gettext('Actions'),

@@ -1,5 +1,6 @@
 //#region imports
 import { TaonBaseSubscriberForEntity, TaonSubscriber } from 'taon/src';
+
 import { TaonNotificationEntity } from './taon-notification.entity';
 import { TaonNotificationProvider } from './taon-notification.provider';
 //#endregion
@@ -10,6 +11,7 @@ import { TaonNotificationProvider } from './taon-notification.provider';
 })
 export class TaonNotificationSubscriber extends TaonBaseSubscriberForEntity {
   taonNotificationProvider = this.inject(TaonNotificationProvider);
+
   listenTo(): typeof TaonNotificationEntity {
     return TaonNotificationEntity;
   }

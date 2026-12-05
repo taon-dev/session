@@ -1,4 +1,7 @@
-import { DEFAULT_SESSION_EMAIL, DEFAULT_SESSION_PASSWORD } from '@taon-dev/session/src';
+import {
+  DEFAULT_SESSION_EMAIL,
+  DEFAULT_SESSION_PASSWORD,
+} from '@taon-dev/session/src';
 
 export const DEFAULT_PASSWORD = DEFAULT_SESSION_PASSWORD;
 

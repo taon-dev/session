@@ -1,8 +1,9 @@
 //#region imports
 import { Routes } from '@angular/router';
-import { adminLazyRoute } from '@taon-dev/ui/src';
 import { Translation } from '@taon-dev/i18n/src';
+import { adminLazyRoute } from '@taon-dev/ui/src';
 import { Taon } from 'taon/src';
+
 import { taonBackofficeDetailsResolver } from './taon-backoffice-details.resolver';
 import { TaonSessionBackofficeApiService } from './taon-session-backoffice.api.service';
 //#endregion
@@ -19,14 +20,14 @@ export const TaonSessionBackofficeRoutes: Routes = [
       ),
   },
   adminLazyRoute({
-        path: 'user',
-        menuItem: t.gettext('Users'),
-        icon: 'account_circle',
-        expandable: true,
-        loader: () =>
-          import('../../taon-session-user/taon-session-backoffice-users/taon-session-backoffice-users.routes').then(
-            m => m.TaonSessionBackofficeUsersRoutes,
-          ),
+    path: 'user',
+    menuItem: t.gettext('Users'),
+    icon: 'account_circle',
+    expandable: true,
+    loader: () =>
+      import('../../taon-session-user/taon-session-backoffice-users/taon-session-backoffice-users.routes').then(
+        m => m.TaonSessionBackofficeUsersRoutes,
+      ),
   }),
   {
     path: ':id',

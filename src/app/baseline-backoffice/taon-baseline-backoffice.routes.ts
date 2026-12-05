@@ -1,8 +1,8 @@
 //#region imports
 import { Routes } from '@angular/router';
+import { Translation } from '@taon-dev/i18n/src';
 import { TaonAuthContextEntity } from '@taon-dev/session/src';
 import { adminLazyRoute as adminLazyRouteBase } from '@taon-dev/ui/src';
-import { Translation } from '@taon-dev/i18n/src';
 import { Taon } from 'taon/src';
 //#endregion
 

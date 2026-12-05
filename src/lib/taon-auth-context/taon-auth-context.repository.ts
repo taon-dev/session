@@ -77,9 +77,7 @@ export class TaonAuthContextRepository<
     TaonSessionUserRepository,
   );
 
-  protected readonly taonSessionRepository = this.inject(
-    TaonSessionRepository,
-  );
+  protected readonly taonSessionRepository = this.inject(TaonSessionRepository);
 
   protected readonly taonSessionUserGroupRepository = this.inject(
     TaonSessionUserGroupRepository,
@@ -93,18 +91,15 @@ export class TaonAuthContextRepository<
     TaonRolePermissionRepository,
   );
 
-  protected readonly taonGroupRepository =
-    this.inject(TaonGroupRepository);
+  protected readonly taonGroupRepository = this.inject(TaonGroupRepository);
 
   protected readonly taonPermissionRepository = this.inject(
     TaonPermissionRepository,
   );
 
-  protected readonly taonSessionProvider =
-    this.inject(TaonSessionProvider);
+  protected readonly taonSessionProvider = this.inject(TaonSessionProvider);
 
-  protected readonly taonRoleRepository =
-    this.inject(TaonRoleRepository);
+  protected readonly taonRoleRepository = this.inject(TaonRoleRepository);
 
   //#endregion
 

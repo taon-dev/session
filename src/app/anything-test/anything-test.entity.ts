@@ -10,7 +10,6 @@ import {
 } from 'taon/src';
 import { _ } from 'tnp-core/src';
 
-
 import { AnythingTestDefaultsValues } from './anything-test.constants';
 
 @TaonEntity({
@@ -28,9 +27,8 @@ export class AnythingTestEntity extends TaonBaseAbstractEntity<AnythingTestEntit
   //#endregion
   modificationDate?: string;
 
-
-//#region @websql
-@OneToMany(() => TaonGroupRoleEntity, x => x.group)
-//#endregion
+  //#region @websql
+  @OneToMany(() => TaonGroupRoleEntity, x => x.group)
+  //#endregion
   groupRoles!: TaonGroupRoleEntity[];
 }

@@ -1,5 +1,6 @@
 //#region imports
 import { Injectable } from '@angular/core';
+import { HttpResponseError, RestErrorResponseWrapper } from 'ng2-rest/src';
 import { NEVER, Observable, of } from 'rxjs';
 import { catchError, map, share, tap } from 'rxjs/operators';
 import { Taon, TaonBaseAngularService } from 'taon/src';
@@ -10,7 +11,6 @@ import { TaonSessionIdentityProvider } from '../taon-session-user/taon-session-u
 
 import { TaonSessionController } from './taon-session.controller';
 import { TaonLoginData } from './taon-session.models';
-import { HttpResponseError, RestErrorResponseWrapper } from 'ng2-rest/src';
 //#endregion
 
 @Injectable()

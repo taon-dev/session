@@ -9,7 +9,8 @@ import { TaonNotificationEntity } from './taon-notification.entity';
   className: 'TaonNotificationRepository',
 })
 export class TaonNotificationRepository extends TaonBaseRepository<TaonNotificationEntity> {
-  entityClassResolveFn: () => typeof TaonNotificationEntity = () => TaonNotificationEntity;
+  entityClassResolveFn: () => typeof TaonNotificationEntity = () =>
+    TaonNotificationEntity;
 
   /**
    * TODO remove this demo example method

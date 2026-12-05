@@ -1,6 +1,4 @@
 //#region imports
-import { TaonRoleEntity } from '../taon-role/taon-role.entity';
-import { TaonPermissionEntity } from '../taon-permission/taon-permission.entity';
 import {
   Column,
   DateTimeColumn,
@@ -12,6 +10,9 @@ import {
   TaonEntity,
 } from 'taon/src';
 import { _ } from 'tnp-core/src';
+
+import { TaonPermissionEntity } from '../taon-permission/taon-permission.entity';
+import { TaonRoleEntity } from '../taon-role/taon-role.entity';
 
 //#endregion
 

@@ -1,5 +1,6 @@
 //#region imports
 import { TaonBaseSubscriberForEntity, TaonSubscriber } from 'taon/src';
+
 import { TaonAuditEventsEntity } from './taon-audit-events.entity';
 import { TaonAuditEventsProvider } from './taon-audit-events.provider';
 //#endregion
@@ -10,6 +11,7 @@ import { TaonAuditEventsProvider } from './taon-audit-events.provider';
 })
 export class TaonAuditEventsSubscriber extends TaonBaseSubscriberForEntity {
   taonAuditEventsProvider = this.inject(TaonAuditEventsProvider);
+
   listenTo(): typeof TaonAuditEventsEntity {
     return TaonAuditEventsEntity;
   }

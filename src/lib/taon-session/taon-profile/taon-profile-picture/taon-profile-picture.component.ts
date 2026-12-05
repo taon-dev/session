@@ -29,7 +29,9 @@ const t = Translation.for(Taon.__FILE_RELATIVE_PATH, Taon.LANG_IMPORT_MAP);
   imports: [MatIconModule],
   providers: [forwardRef(() => TaonProfileApiService)],
 })
-export class TaonProfilePictureComponent implements OnDestroy, OnInit, OnChanges {
+export class TaonProfilePictureComponent
+  implements OnDestroy, OnInit, OnChanges
+{
   //#region inject
 
   @Input() hideButtons: boolean = false;

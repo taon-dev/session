@@ -1,7 +1,4 @@
 //#region imports
-import { TaonSessionUserRoleEntity } from '../taon-session-user/taon-session-user-role.entity';
-import { TaonRolePermissionEntity } from '../taon-role/taon-role-permission.entity';
-import { TaonGroupRoleEntity } from '../taon-group/taon-group-role.entity';
 import {
   Column,
   CustomColumn,
@@ -12,6 +9,10 @@ import {
   TaonEntity,
 } from 'taon/src';
 import { _ } from 'tnp-core/src';
+
+import { TaonGroupRoleEntity } from '../taon-group/taon-group-role.entity';
+import { TaonRolePermissionEntity } from '../taon-role/taon-role-permission.entity';
+import { TaonSessionUserRoleEntity } from '../taon-session-user/taon-session-user-role.entity';
 
 import { TaonRoleDefaultsValues } from './taon-role.constants';
 //#endregion

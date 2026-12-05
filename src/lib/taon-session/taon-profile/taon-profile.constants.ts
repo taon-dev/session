@@ -1,6 +1,7 @@
-import type { TaonProfileEntity } from './taon-profile.entity';
 import { Translation } from '@taon-dev/i18n/src';
 import { Taon } from 'taon/src';
+
+import type { TaonProfileEntity } from './taon-profile.entity';
 
 const t = Translation.for(Taon.__FILE_RELATIVE_PATH, Taon.LANG_IMPORT_MAP);
 
@@ -15,5 +16,8 @@ export enum TaonProfileErrors {
 }
 
 export const TaonProfileTranslationErorsMap = new Map([
-  [TaonProfileErrors.INVALID_PASSWORD_EXAMPLE_ERROR, t.gettext('Invalid Password')],
+  [
+    TaonProfileErrors.INVALID_PASSWORD_EXAMPLE_ERROR,
+    t.gettext('Invalid Password'),
+  ],
 ]);

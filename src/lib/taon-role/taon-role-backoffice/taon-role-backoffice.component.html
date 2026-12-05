@@ -6,6 +6,8 @@
   (addingItem)="add()"
   [expansionTemplate]="expansionTemplate">
 </taon-datatable>
-<ng-template #expansionTemplate let-role>
+<ng-template
+  #expansionTemplate
+  let-role>
   <taon-role-details [role]="role"></taon-role-details>
 </ng-template>

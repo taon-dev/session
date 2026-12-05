@@ -47,96 +47,95 @@
     <p role="alert">{{ statusError() }}</p>
   }
 </div>
-  <!-- profile -->
-  <div class="user-details__profile">
-    <div class="user-details__profile-picture">
-      <taon-profile-picture
-        [userId]="user.id"
-        [readOnly]="!(context$ | async)?.isSuperUser">
-      </taon-profile-picture>
-    </div>
-
-    <div class="user-details__profile-fields">
-      <div class="user-details__profile-field">
-        <span class="user-details__profile-label">
-          {{ t.gettext('First Name') }}
-        </span>
-
-        <span class="user-details__profile-value"> - </span>
-      </div>
-
-      <div class="user-details__profile-field">
-        <span class="user-details__profile-label">
-          {{ t.gettext('Surname') }}
-        </span>
-
-        <span class="user-details__profile-value"> - </span>
-      </div>
-    </div>
+<!-- profile -->
+<div class="user-details__profile">
+  <div class="user-details__profile-picture">
+    <taon-profile-picture
+      [userId]="user.id"
+      [readOnly]="!(context$ | async)?.isSuperUser">
+    </taon-profile-picture>
   </div>
 
-  <!-- groups -->
-  <div class="user-details__section">
-    <div class="user-details__section-header">
-      <h4 class="user-details__section-title">
-        {{ t.gettext('User groups') }}
-      </h4>
+  <div class="user-details__profile-fields">
+    <div class="user-details__profile-field">
+      <span class="user-details__profile-label">
+        {{ t.gettext('First Name') }}
+      </span>
 
-      @if (groupChooserUserId() !== user.id) {
-        <button
-          mat-flat-button
-          color="primary"
-          type="button"
-          (click)="openGroupChooser(user.id)">
-          <mat-icon> group_add </mat-icon>
-
-          {{ t.gettext('Assign group') }}
-        </button>
-      }
+      <span class="user-details__profile-value"> - </span>
     </div>
 
-    @if (groupChooserUserId() === user.id) {
-      <taon-group-chooser
-        [userId]="user.id"
-        [excludedGroupIds]="assignedGroupIds(user.id)"
-        (assigned)="groupAssigned(user.id)"
-        (cancelled)="closeGroupChooser()">
-      </taon-group-chooser>
-    }
+    <div class="user-details__profile-field">
+      <span class="user-details__profile-label">
+        {{ t.gettext('Surname') }}
+      </span>
 
-    <taon-datatable
-      [data]="groupRowsFor(user.id)"
-      [columns]="groupColumns"
-      [pageSize]="5"
-      [hideSearch]="true"
-      [hideAddButton]="true"
-      [showPaginator]="false"
-      searchMode="simple"
-      [expansionTemplate]="groupExpansionTemplate">
-    </taon-datatable>
-
-    @if (groupError()) {
-      <p role="alert">{{ groupError() }}</p>
-    }
+      <span class="user-details__profile-value"> - </span>
+    </div>
   </div>
+</div>
 
-  <!-- providers -->
-  <div class="user-details__section">
+<!-- groups -->
+<div class="user-details__section">
+  <div class="user-details__section-header">
     <h4 class="user-details__section-title">
-      {{ t.gettext('Providers') }}
+      {{ t.gettext('User groups') }}
     </h4>
 
-    <taon-datatable
-      [data]="user.identities"
-      [columns]="identityColumns"
-      [pageSize]="5"
-      [hideSearch]="true"
-      [hideAddButton]="true"
-      [showPaginator]="false"
-      searchMode="simple">
-    </taon-datatable>
+    @if (groupChooserUserId() !== user.id) {
+      <button
+        mat-flat-button
+        color="primary"
+        type="button"
+        (click)="openGroupChooser(user.id)">
+        <mat-icon> group_add </mat-icon>
+
+        {{ t.gettext('Assign group') }}
+      </button>
+    }
   </div>
 
+  @if (groupChooserUserId() === user.id) {
+    <taon-group-chooser
+      [userId]="user.id"
+      [excludedGroupIds]="assignedGroupIds(user.id)"
+      (assigned)="groupAssigned(user.id)"
+      (cancelled)="closeGroupChooser()">
+    </taon-group-chooser>
+  }
+
+  <taon-datatable
+    [data]="groupRowsFor(user.id)"
+    [columns]="groupColumns"
+    [pageSize]="5"
+    [hideSearch]="true"
+    [hideAddButton]="true"
+    [showPaginator]="false"
+    searchMode="simple"
+    [expansionTemplate]="groupExpansionTemplate">
+  </taon-datatable>
+
+  @if (groupError()) {
+    <p role="alert">{{ groupError() }}</p>
+  }
+</div>
+
+<!-- providers -->
+<div class="user-details__section">
+  <h4 class="user-details__section-title">
+    {{ t.gettext('Providers') }}
+  </h4>
+
+  <taon-datatable
+    [data]="user.identities"
+    [columns]="identityColumns"
+    [pageSize]="5"
+    [hideSearch]="true"
+    [hideAddButton]="true"
+    [showPaginator]="false"
+    searchMode="simple">
+  </taon-datatable>
+</div>
 
 <ng-template
   #groupExpansionTemplate
@@ -149,7 +148,9 @@
     <ul class="user-details__role-list">
       @for (role of group.roles; track role.roleId) {
         <li class="user-details__role-item">
-          <a [routerLink]="navigation.detailsLink('role', role.roleId)">{{ role.name }}</a>
+          <a [routerLink]="navigation.detailsLink('role', role.roleId)">{{
+            role.name
+          }}</a>
         </li>
       } @empty {
         <li class="user-details__role-item">

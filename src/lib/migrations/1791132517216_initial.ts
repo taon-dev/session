@@ -14,9 +14,7 @@ import { QueryRunner } from 'taon-typeorm/src';
   className: 'SessionContext_1791132517216_initial',
 })
 export class SessionContext_1791132517216_initial extends TaonBaseMigration {
-  protected taonAuthContextRepository = this.inject(
-    TaonAuthContextRepository,
-  );
+  protected taonAuthContextRepository = this.inject(TaonAuthContextRepository);
 
   protected async persistTree(): Promise<void> {
     //#region @websqlFunc

@@ -32,8 +32,7 @@ export class TaonSessionRepository extends TaonBaseRepository<TaonSessionEntity>
     TaonSessionKvRepository,
   );
 
-  protected readonly taonSessionProvider =
-    this.inject(TaonSessionProvider);
+  protected readonly taonSessionProvider = this.inject(TaonSessionProvider);
   //#endregion
 
   //#region create session entity

@@ -44,9 +44,7 @@ export class TaonRoleController extends TaonBaseCrudController<TaonRoleEntity> {
     TaonRolePermissionRepository,
   );
 
-  protected readonly taonSessionRepository = this.inject(
-    TaonSessionRepository,
-  );
+  protected readonly taonSessionRepository = this.inject(TaonSessionRepository);
 
   async beforeEachRequest({
     req,

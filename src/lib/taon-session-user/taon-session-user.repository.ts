@@ -1,6 +1,12 @@
 //#region imports
 import { Translation } from '@taon-dev/i18n/src';
-import { getStatusCode, HttpStatusEnum, Taon, TaonBaseRepository, TaonRepository } from 'taon/src';
+import {
+  getStatusCode,
+  HttpStatusEnum,
+  Taon,
+  TaonBaseRepository,
+  TaonRepository,
+} from 'taon/src';
 import { QueryFailedError } from 'taon-typeorm/src';
 
 import { TaonSessionUserEntity } from './taon-session-user.entity';
@@ -27,18 +33,27 @@ export class TaonSessionUserRepository extends TaonBaseRepository<TaonSessionUse
 
   normalizeUsername(username: string): string {
     //#region @websqlFunc
-    if (typeof username !== 'string' || !username.trim() || username.trim().length > 255) {
+    if (
+      typeof username !== 'string' ||
+      !username.trim() ||
+      username.trim().length > 255
+    ) {
       Taon.error({
         context: 'normalizeUsername',
         status: getStatusCode(HttpStatusEnum.BAD_REQUEST),
-        message: t.gettext('Username must contain between 1 and 255 characters.'),
+        message: t.gettext(
+          'Username must contain between 1 and 255 characters.',
+        ),
       });
     }
     return username.trim();
     //#endregion
   }
 
-  async isUsernameAvailable(username: string, userId: number): Promise<boolean> {
+  async isUsernameAvailable(
+    username: string,
+    userId: number,
+  ): Promise<boolean> {
     //#region @websqlFunc
     const existing = await this.findOne({
       select: { id: true },
@@ -59,7 +74,9 @@ export class TaonSessionUserRepository extends TaonBaseRepository<TaonSessionUse
       });
     }
     try {
-      const result = await this.repo.update(userId, { username: normalizedUsername });
+      const result = await this.repo.update(userId, {
+        username: normalizedUsername,
+      });
       if (!result.affected) {
         Taon.error({
           context: 'changeUsername',
@@ -68,8 +85,10 @@ export class TaonSessionUserRepository extends TaonBaseRepository<TaonSessionUse
         });
       }
     } catch (error) {
-      if (error instanceof QueryFailedError &&
-        !(await this.isUsernameAvailable(normalizedUsername, userId))) {
+      if (
+        error instanceof QueryFailedError &&
+        !(await this.isUsernameAvailable(normalizedUsername, userId))
+      ) {
         Taon.error({
           context: 'changeUsername',
           status: getStatusCode(HttpStatusEnum.CONFLICT),

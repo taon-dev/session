@@ -7,7 +7,9 @@ export const SessionExampleRoutes: Routes = [
   {
     path: '',
     loadComponent: () =>
-      import('./session-example.component').then(m => m.SessionExampleComponent),
+      import('./session-example.component').then(
+        m => m.SessionExampleComponent,
+      ),
 
     children: [
       // adminLazyRoute({

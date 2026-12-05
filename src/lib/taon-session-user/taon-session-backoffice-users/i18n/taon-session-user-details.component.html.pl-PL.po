@@ -53,10 +53,10 @@ msgstr "Przypisz grupę"
 msgid "Providers"
 msgstr "Dostawcy"
 
-#: src/lib/taon-session-user/taon-session-backoffice-users/taon-session-user-details.component.html:146
+#: src/lib/taon-session-user/taon-session-backoffice-users/taon-session-user-details.component.html:145
 msgid "Roles from groups"
 msgstr "Role z grup"
 
-#: src/lib/taon-session-user/taon-session-backoffice-users/taon-session-user-details.component.html:156
+#: src/lib/taon-session-user/taon-session-backoffice-users/taon-session-user-details.component.html:157
 msgid "No roles available through this group"
 msgstr "Brak ról dostępnych w tej grupie"

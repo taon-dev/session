@@ -4,50 +4,50 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: src/lib/taon-session-user/taon-session-backoffice-users/taon-session-user-details.component.ts:130
+#: src/lib/taon-session-user/taon-session-backoffice-users/taon-session-user-details.component.ts:133
 msgid "Provider"
 msgstr "Provider"
 
-#: src/lib/taon-session-user/taon-session-backoffice-users/taon-session-user-details.component.ts:134
+#: src/lib/taon-session-user/taon-session-backoffice-users/taon-session-user-details.component.ts:137
 msgid "Email"
 msgstr "Email"
 
-#: src/lib/taon-session-user/taon-session-backoffice-users/taon-session-user-details.component.ts:141
+#: src/lib/taon-session-user/taon-session-backoffice-users/taon-session-user-details.component.ts:144
 msgid "ID"
 msgstr "ID"
 
-#: src/lib/taon-session-user/taon-session-backoffice-users/taon-session-user-details.component.ts:146
+#: src/lib/taon-session-user/taon-session-backoffice-users/taon-session-user-details.component.ts:149
 msgid "Name"
 msgstr "Name"
 
-#: src/lib/taon-session-user/taon-session-backoffice-users/taon-session-user-details.component.ts:150
+#: src/lib/taon-session-user/taon-session-backoffice-users/taon-session-user-details.component.ts:153
 msgid "Code"
 msgstr "Code"
 
-#: src/lib/taon-session-user/taon-session-backoffice-users/taon-session-user-details.component.ts:154
+#: src/lib/taon-session-user/taon-session-backoffice-users/taon-session-user-details.component.ts:157
 msgid "Description"
 msgstr "Description"
 
-#: src/lib/taon-session-user/taon-session-backoffice-users/taon-session-user-details.component.ts:158
+#: src/lib/taon-session-user/taon-session-backoffice-users/taon-session-user-details.component.ts:161
 msgid "Actions"
 msgstr "Actions"
 
-#: src/lib/taon-session-user/taon-session-backoffice-users/taon-session-user-details.component.ts:165
+#: src/lib/taon-session-user/taon-session-backoffice-users/taon-session-user-details.component.ts:168
 msgid "Group details"
 msgstr "Group details"
 
-#: src/lib/taon-session-user/taon-session-backoffice-users/taon-session-user-details.component.ts:173
+#: src/lib/taon-session-user/taon-session-backoffice-users/taon-session-user-details.component.ts:176
 msgid "Remove group from user"
 msgstr "Remove group from user"
 
-#: src/lib/taon-session-user/taon-session-backoffice-users/taon-session-user-details.component.ts:226
+#: src/lib/taon-session-user/taon-session-backoffice-users/taon-session-user-details.component.ts:230
 msgid "Enter a number of days greater than zero."
 msgstr ""
 
-#: src/lib/taon-session-user/taon-session-backoffice-users/taon-session-user-details.component.ts:242
+#: src/lib/taon-session-user/taon-session-backoffice-users/taon-session-user-details.component.ts:247
 msgid "Unable to update the user account status."
 msgstr ""
 
-#: src/lib/taon-session-user/taon-session-backoffice-users/taon-session-user-details.component.ts:289
+#: src/lib/taon-session-user/taon-session-backoffice-users/taon-session-user-details.component.ts:294
 msgid "Unable to remove the group from this user."
 msgstr ""

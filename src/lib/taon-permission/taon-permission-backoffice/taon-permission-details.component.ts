@@ -1,4 +1,9 @@
-import { ChangeDetectionStrategy, Component, Input, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  Input,
+  inject,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Translation } from '@taon-dev/i18n/src';
 import { Taon } from 'taon/src';
@@ -13,9 +18,7 @@ const t = Translation.for(Taon.__FILE_RELATIVE_PATH, Taon.LANG_IMPORT_MAP);
   selector: 'taon-permission-details',
   template: `
     <a [routerLink]="navigation.detailsLink('permission', permission.id)">
-      {{
-        t.gettext('Permission details #[[ id ]]', { id: permission.id })
-      }}
+      {{ t.gettext('Permission details #[[ id ]]', { id: permission.id }) }}
     </a>
     <div class="permission-details__section">
       <h4 class="permission-details__section-title">

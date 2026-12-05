@@ -94,7 +94,10 @@ export class TaonSessionUserGroupRepository extends TaonBaseRepository<TaonSessi
    */
   async ensureConfiguredAdministratorMembership(
     userId: number | string,
-    identities?: Pick<TaonSessionUserIdentityEntity, 'email' | 'isEmailVerified'>[],
+    identities?: Pick<
+      TaonSessionUserIdentityEntity,
+      'email' | 'isEmailVerified'
+    >[],
   ): Promise<boolean> {
     //#region @websqlFunc
     const numericUserId = Number(userId);
@@ -134,7 +137,10 @@ export class TaonSessionUserGroupRepository extends TaonBaseRepository<TaonSessi
 
   private async isConfiguredAdministrator(
     userId: number,
-    identities?: Pick<TaonSessionUserIdentityEntity, 'email' | 'isEmailVerified'>[],
+    identities?: Pick<
+      TaonSessionUserIdentityEntity,
+      'email' | 'isEmailVerified'
+    >[],
   ): Promise<boolean> {
     //#region @websqlFunc
     const configured = this.configuredAdministratorEmails();
@@ -179,7 +185,9 @@ export class TaonSessionUserGroupRepository extends TaonBaseRepository<TaonSessi
   }
 
   private normalizeEmail(email?: string | null): string {
-    return String(email ?? '').trim().toLowerCase();
+    return String(email ?? '')
+      .trim()
+      .toLowerCase();
   }
   //#endregion
 }

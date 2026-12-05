@@ -1,11 +1,11 @@
 //#region imports
 import { createContext, TaonBaseContext } from 'taon/src';
 
-import { TaonAuditEventsEntity } from './taon-audit-events.entity';
 import { TaonAuditEventsController } from './taon-audit-events.controller';
-import { TaonAuditEventsRepository } from './taon-audit-events.repository';
-import { TaonAuditEventsProvider } from './taon-audit-events.provider';
+import { TaonAuditEventsEntity } from './taon-audit-events.entity';
 import { TaonAuditEventsMiddleware } from './taon-audit-events.middleware';
+import { TaonAuditEventsProvider } from './taon-audit-events.provider';
+import { TaonAuditEventsRepository } from './taon-audit-events.repository';
 import { TaonAuditEventsSubscriber } from './taon-audit-events.subscriber';
 //#endregion
 

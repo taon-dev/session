@@ -20,70 +20,70 @@ msgstr "Benutzer-ID"
 msgid "Username"
 msgstr "Benutzername"
 
-#: src/lib/taon-session/taon-session-backoffice/taon-session-details.component.html:17
-#: src/lib/taon-session/taon-session-backoffice/taon-session-details.component.html:18
+#: src/lib/taon-session/taon-session-backoffice/taon-session-details.component.html:20
 msgid "User #[[ id ]]"
 msgstr "Benutzer #[[ id ]]"
 
-#: src/lib/taon-session/taon-session-backoffice/taon-session-details.component.html:22
-#: src/lib/taon-session/taon-session-backoffice/taon-session-details.component.html:26
-#: src/lib/taon-session/taon-session-backoffice/taon-session-details.component.html:28
+#: src/lib/taon-session/taon-session-backoffice/taon-session-details.component.html:23
+#: src/lib/taon-session/taon-session-backoffice/taon-session-details.component.html:27
+#: src/lib/taon-session/taon-session-backoffice/taon-session-details.component.html:30
+#: src/lib/taon-session/taon-session-backoffice/taon-session-details.component.html:33
 msgid "Unavailable"
 msgstr "Nicht verfügbar"
 
-#: src/lib/taon-session/taon-session-backoffice/taon-session-details.component.html:25
+#: src/lib/taon-session/taon-session-backoffice/taon-session-details.component.html:26
 msgid "Email"
 msgstr "E-Mail"
 
-#: src/lib/taon-session/taon-session-backoffice/taon-session-details.component.html:27
+#: src/lib/taon-session/taon-session-backoffice/taon-session-details.component.html:28
 msgid "Provider"
 msgstr "Anbieter"
 
-#: src/lib/taon-session/taon-session-backoffice/taon-session-details.component.html:30
+#: src/lib/taon-session/taon-session-backoffice/taon-session-details.component.html:37
 msgid "Identity ID"
 msgstr "Identitäts-ID"
 
-#: src/lib/taon-session/taon-session-backoffice/taon-session-details.component.html:33
+#: src/lib/taon-session/taon-session-backoffice/taon-session-details.component.html:40
 msgid "Device"
 msgstr "Gerät"
 
-#: src/lib/taon-session/taon-session-backoffice/taon-session-details.component.html:34
-#: src/lib/taon-session/taon-session-backoffice/taon-session-details.component.html:36
-#: src/lib/taon-session/taon-session-backoffice/taon-session-details.component.html:38
-#: src/lib/taon-session/taon-session-backoffice/taon-session-details.component.html:40
-#: src/lib/taon-session/taon-session-backoffice/taon-session-details.component.html:42
-#: src/lib/taon-session/taon-session-backoffice/taon-session-details.component.html:44
+#: src/lib/taon-session/taon-session-backoffice/taon-session-details.component.html:41
+#: src/lib/taon-session/taon-session-backoffice/taon-session-details.component.html:43
+#: src/lib/taon-session/taon-session-backoffice/taon-session-details.component.html:45
+#: src/lib/taon-session/taon-session-backoffice/taon-session-details.component.html:47
+#: src/lib/taon-session/taon-session-backoffice/taon-session-details.component.html:50
+#: src/lib/taon-session/taon-session-backoffice/taon-session-details.component.html:53
 msgid "Unknown"
 msgstr "Unbekannt"
 
-#: src/lib/taon-session/taon-session-backoffice/taon-session-details.component.html:35
+#: src/lib/taon-session/taon-session-backoffice/taon-session-details.component.html:42
 msgid "IP"
 msgstr "IP-Adresse"
 
-#: src/lib/taon-session/taon-session-backoffice/taon-session-details.component.html:37
+#: src/lib/taon-session/taon-session-backoffice/taon-session-details.component.html:44
 msgid "User agent"
 msgstr "User-Agent"
 
-#: src/lib/taon-session/taon-session-backoffice/taon-session-details.component.html:39
+#: src/lib/taon-session/taon-session-backoffice/taon-session-details.component.html:46
 msgid "Logged in"
 msgstr "Angemeldet"
 
-#: src/lib/taon-session/taon-session-backoffice/taon-session-details.component.html:41
+#: src/lib/taon-session/taon-session-backoffice/taon-session-details.component.html:48
 msgid "Last activity"
 msgstr "Letzte Aktivität"
 
-#: src/lib/taon-session/taon-session-backoffice/taon-session-details.component.html:43
+#: src/lib/taon-session/taon-session-backoffice/taon-session-details.component.html:52
 msgid "Expires"
 msgstr "Läuft ab"
 
-#: src/lib/taon-session/taon-session-backoffice/taon-session-details.component.html:45
+#: src/lib/taon-session/taon-session-backoffice/taon-session-details.component.html:54
 msgid "Revoked"
 msgstr "Widerrufen"
 
-#: src/lib/taon-session/taon-session-backoffice/taon-session-details.component.html:46
+#: src/lib/taon-session/taon-session-backoffice/taon-session-details.component.html:56
 msgid "Not revoked"
 msgstr "Nicht widerrufen"
 
-#: src/lib/taon-session/taon-session-backoffice/taon-session-details.component.html:48
+#: src/lib/taon-session/taon-session-backoffice/taon-session-details.component.html:59
 msgid "Revocation reason"
 msgstr "Grund des Widerrufs"

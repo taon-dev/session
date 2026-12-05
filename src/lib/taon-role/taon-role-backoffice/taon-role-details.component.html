@@ -1,41 +1,41 @@
 <a [routerLink]="navigation.detailsLink('role', role.id)">{{
   t.gettext('Role details #[[ id ]]', { id: role.id })
 }}</a>
-  <div class="role-details__section">
-    <div class="role-details__section-header">
-      <h4 class="role-details__section-title">
-        {{ t.gettext('Role permissions') }}
-      </h4>
+<div class="role-details__section">
+  <div class="role-details__section-header">
+    <h4 class="role-details__section-title">
+      {{ t.gettext('Role permissions') }}
+    </h4>
 
-      @if (permissionChooserRoleId() !== role.id) {
-        <button
-          mat-flat-button
-          color="primary"
-          type="button"
-          (click)="openPermissionChooser(role.id)">
-          <mat-icon> add </mat-icon>
+    @if (permissionChooserRoleId() !== role.id) {
+      <button
+        mat-flat-button
+        color="primary"
+        type="button"
+        (click)="openPermissionChooser(role.id)">
+        <mat-icon> add </mat-icon>
 
-          {{ t.gettext('Assign permission') }}
-        </button>
-      }
-    </div>
-
-    @if (permissionChooserRoleId() === role.id) {
-      <taon-permission-chooser
-        [roleId]="role.id"
-        [excludedPermissionIds]="assignedPermissionIds(role.id)"
-        (assigned)="permissionAssigned(role.id)"
-        (cancelled)="closePermissionChooser()">
-      </taon-permission-chooser>
+        {{ t.gettext('Assign permission') }}
+      </button>
     }
-
-    <taon-datatable
-      [data]="permissionRowsFor(role.id)"
-      [columns]="permissionColumns"
-      [pageSize]="5"
-      [hideSearch]="true"
-      [hideAddButton]="true"
-      [showPaginator]="false"
-      searchMode="simple">
-    </taon-datatable>
   </div>
+
+  @if (permissionChooserRoleId() === role.id) {
+    <taon-permission-chooser
+      [roleId]="role.id"
+      [excludedPermissionIds]="assignedPermissionIds(role.id)"
+      (assigned)="permissionAssigned(role.id)"
+      (cancelled)="closePermissionChooser()">
+    </taon-permission-chooser>
+  }
+
+  <taon-datatable
+    [data]="permissionRowsFor(role.id)"
+    [columns]="permissionColumns"
+    [pageSize]="5"
+    [hideSearch]="true"
+    [hideAddButton]="true"
+    [showPaginator]="false"
+    searchMode="simple">
+  </taon-datatable>
+</div>

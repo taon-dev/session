@@ -7,6 +7,8 @@
   searchMode="advanced"
   [expansionTemplate]="expansionTemplate">
 </taon-datatable>
-<ng-template #expansionTemplate let-session>
+<ng-template
+  #expansionTemplate
+  let-session>
   <taon-session-details [sessionId]="session.id"></taon-session-details>
 </ng-template>

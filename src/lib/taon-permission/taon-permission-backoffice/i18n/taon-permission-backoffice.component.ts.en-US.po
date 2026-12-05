@@ -4,22 +4,22 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: src/lib/taon-permission/taon-permission-backoffice/taon-permission-backoffice.component.ts:42
+#: src/lib/taon-permission/taon-permission-backoffice/taon-permission-backoffice.component.ts:39
 msgid "ID"
 msgstr "ID"
 
-#: src/lib/taon-permission/taon-permission-backoffice/taon-permission-backoffice.component.ts:48
+#: src/lib/taon-permission/taon-permission-backoffice/taon-permission-backoffice.component.ts:45
 msgid "Name"
 msgstr "Name"
 
-#: src/lib/taon-permission/taon-permission-backoffice/taon-permission-backoffice.component.ts:53
+#: src/lib/taon-permission/taon-permission-backoffice/taon-permission-backoffice.component.ts:50
 msgid "Code"
 msgstr "Code"
 
-#: src/lib/taon-permission/taon-permission-backoffice/taon-permission-backoffice.component.ts:58
+#: src/lib/taon-permission/taon-permission-backoffice/taon-permission-backoffice.component.ts:55
 msgid "Actions"
 msgstr "Actions"
 
-#: src/lib/taon-permission/taon-permission-backoffice/taon-permission-backoffice.component.ts:65
+#: src/lib/taon-permission/taon-permission-backoffice/taon-permission-backoffice.component.ts:62
 msgid "Permission details"
 msgstr "Permission details"

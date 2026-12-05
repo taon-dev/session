@@ -16,9 +16,8 @@ export class TaonAuditEventsApiService extends TaonBaseAngularService {
     );
   }
 
-  public helloWorld(user:string): Observable<string> {
-    return this.taonAuditEventsController.helloWord(user).request!().observable.pipe(
-      map(res => res.responseText as string),
-    );
+  public helloWorld(user: string): Observable<string> {
+    return this.taonAuditEventsController.helloWord(user)
+      .request!().observable.pipe(map(res => res.responseText as string));
   }
 }

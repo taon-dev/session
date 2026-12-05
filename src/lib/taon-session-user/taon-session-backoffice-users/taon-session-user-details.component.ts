@@ -13,8 +13,9 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 import { MtxGridColumn } from '@ng-matero/extensions/grid';
-import { TaonDatatableComponent } from '@taon-dev/ui/src';
 import { Translation } from '@taon-dev/i18n/src';
+import { TaonDatatableComponent } from '@taon-dev/ui/src';
+import { of } from 'rxjs';
 import { Taon } from 'taon/src';
 
 import { TaonGroupApiService } from '../../taon-group/taon-group-api.service';
@@ -27,7 +28,7 @@ import { TaonSessionUserApiService } from '../taon-session-user-api.service';
 import type { TaonSessionUserEntity } from '../taon-session-user.entity';
 
 import { TaonSessionBackofficeUsersModels } from './taon-session-backoffice-users.models';
-import { of } from 'rxjs';
+
 //#endregion
 
 const t = Translation.for(Taon.__FILE_RELATIVE_PATH, Taon.LANG_IMPORT_MAP);
@@ -66,7 +67,9 @@ export class TaonSessionUserDetailsComponent implements OnChanges {
 
   context$ = this.taonSessionApiService.context();
 
-  readonly accountStatus = signal<'active' | 'inactive' | 'temporary'>('active');
+  readonly accountStatus = signal<'active' | 'inactive' | 'temporary'>(
+    'active',
+  );
 
   readonly temporaryDays = signal(7);
 
@@ -117,9 +120,9 @@ export class TaonSessionUserDetailsComponent implements OnChanges {
 
   protected readonly emptyIds: number[] = [];
 
-  protected readonly assignedGroupIdsByUserId = signal<Record<number, number[]>>(
-    {},
-  );
+  protected readonly assignedGroupIdsByUserId = signal<
+    Record<number, number[]>
+  >({});
 
   //#endregion
 
@@ -223,7 +226,9 @@ export class TaonSessionUserDetailsComponent implements OnChanges {
     const status = this.accountStatus();
     const days = this.temporaryDays();
     if (status === 'temporary' && (!Number.isSafeInteger(days) || days < 1)) {
-      this.statusError.set(this.t.gettext('Enter a number of days greater than zero.'));
+      this.statusError.set(
+        this.t.gettext('Enter a number of days greater than zero.'),
+      );
       return;
     }
     this.savingStatus.set(true);

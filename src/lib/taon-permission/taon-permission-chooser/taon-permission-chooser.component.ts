@@ -42,7 +42,9 @@ export class TaonPermissionChooserComponent {
 
   //#region inject
 
-  protected readonly taonPermissionApiService = inject(TaonPermissionApiService);
+  protected readonly taonPermissionApiService = inject(
+    TaonPermissionApiService,
+  );
 
   protected readonly taonRoleApiService = inject(TaonRoleApiService);
 

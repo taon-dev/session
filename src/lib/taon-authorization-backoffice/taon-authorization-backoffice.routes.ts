@@ -1,7 +1,7 @@
 //#region imports
 import { Routes } from '@angular/router';
-import { adminLazyRoute } from '@taon-dev/ui/src';
 import { Translation } from '@taon-dev/i18n/src';
+import { adminLazyRoute } from '@taon-dev/ui/src';
 import { Taon } from 'taon/src';
 //#endregion
 

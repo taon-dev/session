@@ -9,7 +9,8 @@ import { TaonAuditEventsEntity } from './taon-audit-events.entity';
   className: 'TaonAuditEventsRepository',
 })
 export class TaonAuditEventsRepository extends TaonBaseRepository<TaonAuditEventsEntity> {
-  entityClassResolveFn: () => typeof TaonAuditEventsEntity = () => TaonAuditEventsEntity;
+  entityClassResolveFn: () => typeof TaonAuditEventsEntity = () =>
+    TaonAuditEventsEntity;
 
   /**
    * TODO remove this demo example method

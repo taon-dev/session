@@ -13,10 +13,11 @@
     <dt>{{ t.gettext('Username') }}</dt>
     <dd>
       @if (detail.user; as user) {
-        <a [routerLink]="taonBackofficeNavigationService.detailsLink('user', user.id)">
-          {{
-            user.username || t.gettext('User #[[ id ]]', { id: user.id })
-          }}
+        <a
+          [routerLink]="
+            taonBackofficeNavigationService.detailsLink('user', user.id)
+          ">
+          {{ user.username || t.gettext('User #[[ id ]]', { id: user.id }) }}
         </a>
       } @else {
         {{ t.gettext('Unavailable') }}
@@ -25,7 +26,13 @@
     <dt>{{ t.gettext('Email') }}</dt>
     <dd>{{ detail.identity?.email || t.gettext('Unavailable') }}</dd>
     <dt>{{ t.gettext('Provider') }}</dt>
-    <dd>{{ detail.authenticationProvider || detail.identity?.provider || t.gettext('Unavailable') }}</dd>
+    <dd>
+      {{
+        detail.authenticationProvider ||
+          detail.identity?.provider ||
+          t.gettext('Unavailable')
+      }}
+    </dd>
     @if (detail.identityId) {
       <dt>{{ t.gettext('Identity ID') }}</dt>
       <dd>{{ detail.identityId }}</dd>
@@ -39,11 +46,15 @@
     <dt>{{ t.gettext('Logged in') }}</dt>
     <dd>{{ (detail.createdAt | date: 'medium') || t.gettext('Unknown') }}</dd>
     <dt>{{ t.gettext('Last activity') }}</dt>
-    <dd>{{ (detail.lastActivityAt | date: 'medium') || t.gettext('Unknown') }}</dd>
+    <dd>
+      {{ (detail.lastActivityAt | date: 'medium') || t.gettext('Unknown') }}
+    </dd>
     <dt>{{ t.gettext('Expires') }}</dt>
     <dd>{{ (detail.expiresAt | date: 'medium') || t.gettext('Unknown') }}</dd>
     <dt>{{ t.gettext('Revoked') }}</dt>
-    <dd>{{ (detail.revokedAt | date: 'medium') || t.gettext('Not revoked') }}</dd>
+    <dd>
+      {{ (detail.revokedAt | date: 'medium') || t.gettext('Not revoked') }}
+    </dd>
     @if (detail.revokeReason) {
       <dt>{{ t.gettext('Revocation reason') }}</dt>
       <dd>{{ detail.revokeReason }}</dd>

@@ -1,5 +1,10 @@
 import { Injectable } from '@angular/core';
-import { TAON_LOCAL_DEV_STRING, TaonBaseClass, TaonBaseProvider, TaonProvider } from 'taon/src';
+import {
+  TAON_LOCAL_DEV_STRING,
+  TaonBaseClass,
+  TaonBaseProvider,
+  TaonProvider,
+} from 'taon/src';
 import { CoreModels, GlobalStorage, UtilsOs, _ } from 'tnp-core/src';
 
 //#region config classes

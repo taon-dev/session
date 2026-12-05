@@ -10,7 +10,8 @@ import { AnythingTestEntity } from './anything-test.entity';
   className: 'AnythingTestRepository',
 })
 export class AnythingTestRepository extends TaonBaseRepository<AnythingTestEntity> {
-  entityClassResolveFn: () => typeof AnythingTestEntity = () => AnythingTestEntity;
+  entityClassResolveFn: () => typeof AnythingTestEntity = () =>
+    AnythingTestEntity;
 
   /**
    * TODO remove this demo example method
