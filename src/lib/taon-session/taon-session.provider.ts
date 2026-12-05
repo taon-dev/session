@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { TaonBaseClass, TaonBaseProvider, TaonProvider } from 'taon/src';
+import { TAON_LOCAL_DEV_STRING, TaonBaseClass, TaonBaseProvider, TaonProvider } from 'taon/src';
 import { CoreModels, GlobalStorage, UtilsOs, _ } from 'tnp-core/src';
 
 //#region config classes
@@ -7,7 +7,7 @@ const DEFAULT_ACCESS_TOKEN_SECRET = 'access-secret';
 const DEFAULT_REFRESH_TOKEN_SECRET = 'refresh-secret';
 
 //#region config classes / cookies
-const isProduction = !GlobalStorage.get('TAON_LOCAL_DEV');
+const isProduction = !GlobalStorage.get(TAON_LOCAL_DEV_STRING);
 
 export class TaonSessionCookiesConfig extends TaonBaseClass {
   declare public ACCESS_TOKEN_SECRET: string;
