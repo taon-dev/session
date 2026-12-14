@@ -11,12 +11,70 @@ social identity, a strictly verified provider email can resolve the User
 through its password identity or another verified identity. The provider
 still gets its own UserIdentity. Ambiguous emails belonging to multiple
 existing Users are rejected rather than silently merging accounts.
+Apple sign-in is an exception: it never links an account based on email,
+even when this option is enabled. Other social sign-ins also do not
+automatically link to accounts that already have an Apple identity.
 
 For a social-first account, sign in using the existing provider and select
 Email in the profile's Connect tab to set a password for its verified email.
 Subsequent email/password logins use that same User. Unauthenticated signup
 cannot set a password on an existing social account merely by knowing its
 email.
+
+## Sign in with Apple
+
+An Apple Developer Program membership is required. In Certificates,
+Identifiers & Profiles:
+
+1. Create an App ID with the Sign in with Apple capability.
+2. Create a Services ID, associate it with the App ID, and configure the
+   HTTPS domain and return URL for your Taon backend. The return URL is the
+   URL of `TaonSessionController.appleCallback`; its path depends on the active
+   context. Obtain the exact URL with
+   `controller.getThisControllerMethodFullUrl('appleCallback')` after context
+   initialization, and register it exactly as returned.
+3. Create a Sign in with Apple private key associated with the App ID.
+   Download the `.p8` file and keep its contents secret.
+4. Record the Services ID, Developer Team ID, key ID, and complete PEM key.
+
+Set the public Services ID in the provider and resolve the remaining values
+only in backend regions, using your application's generated Taon environment
+variables:
+
+```ts
+constructor() {
+  super();
+  this.socialLogin.apple.enabled = true;
+  this.socialLogin.apple.appleClientId = ENV_APPLE_CLIENT_ID;
+}
+
+async _() {
+  //#region @backend
+  this.socialLogin.apple.appleTeamId = await ENV_APPLE_TEAM_ID();
+  this.socialLogin.apple.appleKeyId = await ENV_APPLE_KEY_ID();
+  this.socialLogin.apple.applePrivateKey = await ENV_APPLE_PRIVATE_KEY();
+  //#endregion
+  await super._();
+}
+```
+
+The names above represent your generated environment exports. Configure secrets
+through Taon's encrypted environment mechanism; do not commit plaintext keys.
+The key can contain real newlines or escaped `\n` sequences. Taon generates
+the ES256 client secret automatically; do not supply an `appleSecret`.
+
+Apple requires a publicly reachable HTTPS return URL. For local development,
+use an HTTPS domain or tunnel and configure the Taon context's frontend/backend
+hosts so the generated return URL uses that domain. Register the same URL with
+Apple. On Cloudflare Workers, configure the secrets using Taon's normal Worker
+environment mechanism and deploy the database schema including
+`TaonSessionAppleStateEntity` before enabling the provider.
+
+Only the email scope is requested. Apple may provide a private relay address
+when the user chooses Hide My Email; Taon accepts that verified address and uses
+Apple's stable subject, not the email, to identify returning users. A missing
+or unverified email is rejected. Apple profile names are not requested or
+processed.
 
 ## Profile username
 

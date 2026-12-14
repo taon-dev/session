@@ -17,6 +17,18 @@ import { TaonLoginData } from './taon-session.models';
 export class TaonSessionApiService extends TaonBaseAngularService {
   private taonSessionController = this.inject(TaonSessionController);
 
+  appleAvailable(): Observable<boolean> {
+    return this.taonSessionController.appleAvailable().request!({
+      reauthenticateOn401: null,
+    }).observable.pipe(map(response => !!response.body.booleanValue));
+  }
+
+  appleLoginUrl(): string {
+    return this.taonSessionController.getThisControllerMethodFullUrl(
+      'appleStart',
+    );
+  }
+
   usernameAvailable(username: string): Observable<boolean> {
     return this.taonSessionController.usernameAvailable(username)
       .request!().observable.pipe(map(resp => !!resp.body.booleanValue));

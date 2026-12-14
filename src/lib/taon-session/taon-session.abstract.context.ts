@@ -11,6 +11,7 @@ import { TaonProfileAbstractContext } from '../taon-session/taon-profile/taon-pr
 import { TaonSessionRepository } from '../taon-session/taon-session.repository';
 import { TaonSessionUserContext } from '../taon-session-user/taon-session-user.abstract.context';
 
+import { TaonSessionAppleStateEntity } from './taon-session-apple-state.entity';
 import { TaonSessionBackofficeController } from './taon-session-backoffice/taon-session-backoffice.controller';
 import { TaonSessionController } from './taon-session.controller';
 import { TaonSessionEntity } from './taon-session.entity';
@@ -34,7 +35,7 @@ export const TaonSessionAbstractContext = createContext(() => ({
     TaonAuditEventsContext,
     TaonProfileAbstractContext,
   },
-  entities: { TaonSessionEntity: TaonSessionEntity },
+  entities: { TaonSessionEntity, TaonSessionAppleStateEntity },
   controllers: { TaonSessionController, TaonSessionBackofficeController },
   repositories: { TaonSessionKvRepository, TaonSessionRepository },
   providers: {

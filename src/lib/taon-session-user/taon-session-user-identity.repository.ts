@@ -106,11 +106,20 @@ export class TaonSessionUserIdentityRepository extends TaonBaseRepository<TaonSe
         }
         return existing;
       }
-      const userId =
+      let userId =
+        provider !== TaonSessionIdentityProvider.APPLE &&
         this.sessionProvider.linkSocialAccountEmail === true &&
         isEmailVerified === true
           ? await this.findUserIdByEmail(email, manager)
           : undefined;
+      if (
+        userId !== undefined &&
+        (await identities.findOne({
+          where: { userId, provider: TaonSessionIdentityProvider.APPLE },
+        }))
+      ) {
+        userId = undefined;
+      }
       const users = manager.getRepository<TaonSessionUserEntity>(
         TaonSessionUserEntity,
       );

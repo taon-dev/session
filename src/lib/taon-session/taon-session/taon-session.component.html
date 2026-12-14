@@ -148,6 +148,27 @@
           </mat-error>
         }
 
+        @if (appleAvailable()) {
+          <button
+            type="button"
+            class="apple-login-button"
+            (click)="loginWithApple()">
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true">
+              <path
+                [attr.d]="appleIcon"
+                fill="currentColor" />
+            </svg>
+            <span>{{ t.gettext('Sign in with Apple') }}</span>
+          </button>
+        }
+        @if (appleError()) {
+          <mat-error>
+            {{ TaonErorsMap.get(TaonLoginErrors.INVALID_SOCIAL_LOGIN)() }}
+          </mat-error>
+        }
+
         <!-- <div
           *ngIf="googleClientId"
           #googleBtn

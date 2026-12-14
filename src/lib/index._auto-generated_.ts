@@ -67,6 +67,8 @@ export * from './taon-role/taon-role.entity';
 export * from './taon-role/taon-role.models'; 
 export * from './taon-role/taon-role.provider'; 
 export * from './taon-role/taon-role.repository'; 
+export * from './taon-session/taon-session-apple-state.entity'; 
+export * from './taon-session/taon-session-apple.utils'; 
 export * from './taon-session/taon-session.abstract.context'; 
 export * from './taon-session/taon-session.api.service'; // @browser
 export * from './taon-session/taon-session.config.service'; // @browser

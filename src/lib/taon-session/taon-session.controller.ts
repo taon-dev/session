@@ -14,9 +14,16 @@ import {
   getStatusCode,
   getStatusText,
   Models,
+  ExpressRequest,
+  ExpressResponse,
 } from 'taon/src';
 import { HttpStatusCodeMap } from 'taon/src';
-import { FindOneOptions, FindOptionsWhere } from 'taon-typeorm/src';
+import {
+  FindOneOptions,
+  FindOptionsWhere,
+  LessThan,
+  MoreThan,
+} from 'taon-typeorm/src';
 import { _, UtilsJwt } from 'tnp-core/src';
 
 import { TaonAuthContextEntity } from '../taon-auth-context/taon-auth-context.entity';
@@ -30,6 +37,8 @@ import { TaonSessionUserIdentityEntity } from '../taon-session-user/taon-session
 import { TaonSessionUserIdentityRepository } from '../taon-session-user/taon-session-user-identity.repository';
 import { TaonSessionUserRepository } from '../taon-session-user/taon-session-user.repository';
 
+import { TaonSessionAppleStateEntity } from './taon-session-apple-state.entity';
+import { exchangeAppleCode } from './taon-session-apple.utils'; // @backend
 import { TaonSessionEntity } from './taon-session.entity';
 import { TaonSessionKvRepository } from './taon-session.kv.repository';
 import { TaonSessionMiddleware } from './taon-session.middleware';
@@ -50,6 +59,9 @@ const t = Translation.for(Taon.__FILE_RELATIVE_PATH, Taon.LANG_IMPORT_MAP);
     'userExists',
     'getCurrentUserId',
     'login',
+    'appleAvailable',
+    'appleStart',
+    'appleCallback',
     'logout',
     'refresh',
     'context',
@@ -503,137 +515,302 @@ export class TaonSessionController extends TaonBaseController {
         //#endregion
       }
 
-      //#region validate user
-
-      if (!user) {
-        Taon.error({
-          status: getStatusCode(HttpStatusEnum.INVALID_CREDENTIALS),
-          context: 'login',
-          details: 'No user record could be loaded for the sign-in identity.',
-          message: t.gettext(`User is not active`),
-        });
-
-        return false;
-      }
-
-      if (!user.isActive) {
-        const inactiveUntil = user.inactiveUntil
-          ? new Date(user.inactiveUntil).getTime()
-          : 0;
-        const remainingMilliseconds = inactiveUntil - Date.now();
-        if (remainingMilliseconds > 0) {
-          Taon.error({
-            status: getStatusCode(HttpStatusEnum.INVALID_CREDENTIALS),
-            context: 'login',
-            details: 'The account is temporarily inactive.',
-            code: TaonLoginErrors.INACTIVE_ACCOUNT_FOR_PERIOD,
-            message: t.gettext(
-              'Your account is blocked for [[ days ]] days. Please contact [[ administratorEmail ]] to unblock your account.',
-              {
-                days: Math.ceil(remainingMilliseconds / (24 * 60 * 60 * 1000)),
-                administratorEmail: _.first(
-                  this.taonSessionProvider.administratorsEmails,
-                ),
-              },
-            ),
-          });
-        }
-        if (!user.inactiveUntil) {
-          Taon.error({
-            status: getStatusCode(HttpStatusEnum.INVALID_CREDENTIALS),
-            context: 'login',
-            details: 'The account is inactive with no scheduled reactivation.',
-            code: TaonLoginErrors.INACTIVE_ACCOUNT,
-            message: t.gettext(
-              'You are inactive. Please contact [[ administratorEmail ]] to unblock your account.',
-              {
-                administratorEmail: _.first(
-                  this.taonSessionProvider.administratorsEmails,
-                ),
-              },
-            ),
-          });
-        }
-      }
-
-      //#endregion
-
-      // await (async () => {
-      //   const session = new TaonSessionEntity();
-
-      //   session.userId = 1;
-      //   session.lastActivityAt = new Date();
-      //   session.expiresAt = new Date(Date.now() + 60_000);
-
-      //   console.log('BEFORE', {
-      //     lastActivityAt: session.lastActivityAt,
-      //     expiresAt: session.expiresAt,
-      //   });
-
-      //   const saved = await this.taonSessionRepository.save(session);
-
-      //   console.log('AFTER', {
-      //     lastActivityAt: saved.lastActivityAt,
-      //     expiresAt: saved.expiresAt,
-      //   });
-      // })();
-
-      await this.taonSessionUserGroupRepository.ensureConfiguredAdministratorMembership(
-        user.id,
-      );
-
-      //#region create session
-
-      const sessionObjToSave = new TaonSessionEntity().clone({
-        userId: user.id,
-        identityId: loginIdentity.id,
-        authenticationProvider: loginIdentity.provider,
-        ...TaonSessionUtils.getRequestMetadata(req),
-        lastActivityAt: new Date(),
-        expiresAt: new Date(
-          Date.now() +
-            this.taonSessionProvider.cookies.REFRESH_TOKEN_EXPIRES_SECONDS *
-              1000,
-        ),
-      });
-
-      const session =
-        await this.taonSessionRepository.createSession(sessionObjToSave);
-
-      // const loaded = await this.taonSessionRepository.findOne({
-      //   where: { id: session.id },
-      // });
-
-      // console.log('RELOADED SESSION', loaded);
-
-      //#endregion
-
-      //#region create auth tokens
-
-      const accessToken = await this.taonSessionKvRepository.createAccessToken(
-        user.id,
-        session.id,
-      );
-
-      const refreshToken =
-        await this.taonSessionKvRepository.createRefreshToken(
-          user.id,
-          session.id,
-        );
-
-      this.taonSessionKvRepository.setAuthCookies(
-        res!,
-        accessToken,
-        refreshToken,
-      );
-
-      //#endregion
-
-      return true;
+      return this.finishLogin(req, res!, user, loginIdentity, t);
     };
     //#endregion
   }
   //#endregion
+
+  @GET()
+  appleAvailable(): Taon.Response<boolean> {
+    //#region @backendFunc
+    return async () => !!this.getAppleCredentials();
+    //#endregion
+  }
+
+  @GET()
+  appleStart(): Taon.Response<void> {
+    //#region @backendFunc
+    return async (_req, res, { t }) => {
+      const apple = this.getAppleCredentials();
+      if (!apple) {
+        Taon.error({
+          status: getStatusCode(HttpStatusEnum.BAD_REQUEST),
+          message: t.gettext('Apple sign-in is not configured.'),
+        });
+        return;
+      }
+
+      const redirectUri = this.getThisControllerMethodFullUrl('appleCallback');
+      if (new URL(redirectUri).protocol !== 'https:') {
+        Taon.error({
+          status: getStatusCode(HttpStatusEnum.BAD_REQUEST),
+          message: t.gettext('Apple sign-in requires an HTTPS callback URL.'),
+        });
+        return;
+      }
+      const state = crypto.randomUUID() + crypto.randomUUID();
+      const nonce = crypto.randomUUID() + crypto.randomUUID();
+      const binding = crypto.randomUUID() + crypto.randomUUID();
+      const repository = this.ctx.connection.getRepository(
+        TaonSessionAppleStateEntity,
+      );
+      await repository.delete({
+        expiresAt: LessThan(Math.floor(Date.now() / 1000)),
+      });
+      await repository.save(
+        new TaonSessionAppleStateEntity().clone({
+          state,
+          nonce,
+          bindingHash: await this.appleBindingHash(binding),
+          expiresAt: Math.floor(Date.now() / 1000) + 600,
+        }),
+      );
+      res!.cookie(`taon_apple_${state}`, binding, {
+        httpOnly: true,
+        secure: true,
+        sameSite: 'none',
+        path: '/',
+        maxAge: 600_000,
+      });
+      const url = new URL('https://appleid.apple.com/auth/authorize');
+      url.search = new URLSearchParams({
+        client_id: apple.appleClientId,
+        redirect_uri: redirectUri,
+        response_type: 'code',
+        response_mode: 'form_post',
+        scope: 'email',
+        state,
+        nonce,
+      }).toString();
+      res!.setHeader('Cache-Control', 'no-store');
+      res!.redirect(url.toString());
+    };
+    //#endregion
+  }
+
+  @POST()
+  appleCallback(
+    @Body() data: { state?: string; code?: string; error?: string },
+  ): Taon.Response<void> {
+    //#region @backendFunc
+    return async (req, res, { t }) => {
+      let success = false;
+      let stage = 'configuration';
+      try {
+        const apple = this.getAppleCredentials();
+        if (!apple) {
+          throw new Error('Apple sign-in is not configured');
+        }
+        stage = 'state';
+        const state = data?.state;
+        if (typeof state !== 'string' || !/^[0-9a-f-]{72}$/.test(state)) {
+          throw new Error('Invalid Apple OAuth state');
+        }
+        const cookieName = `taon_apple_${state}`;
+        const binding = req.cookies?.[cookieName];
+        res!.clearCookie(cookieName, {
+          httpOnly: true,
+          secure: true,
+          sameSite: 'none',
+          path: '/',
+        });
+        if (typeof binding !== 'string' || !/^[0-9a-f-]{72}$/.test(binding)) {
+          throw new Error('Missing Apple OAuth binding');
+        }
+        const repository = this.ctx.connection.getRepository(
+          TaonSessionAppleStateEntity,
+        );
+        const pending = await repository.findOne({ where: { state } });
+        const hash = await this.appleBindingHash(binding);
+        if (
+          !pending ||
+          pending.expiresAt <= Math.floor(Date.now() / 1000) ||
+          pending.bindingHash !== hash
+        ) {
+          throw new Error('Invalid or expired Apple OAuth state');
+        }
+        const consumed = await repository.delete({
+          id: pending.id,
+          expiresAt: MoreThan(Math.floor(Date.now() / 1000)),
+        });
+        if (consumed.affected !== 1) {
+          throw new Error('Apple OAuth state already used');
+        }
+        if (data.error || typeof data.code !== 'string') {
+          throw new Error('Apple authorization was cancelled or failed');
+        }
+        stage = 'token';
+        const verified = await exchangeAppleCode(
+          apple,
+          data.code,
+          this.getThisControllerMethodFullUrl('appleCallback'),
+          pending.nonce,
+        );
+        stage = 'session';
+        const identity =
+          await this.taonSessionUserIdentityRepository.resolveSocialIdentity(
+            TaonSessionIdentityProvider.APPLE,
+            verified.sub,
+            verified.email,
+            true,
+          );
+        const user = await this.taonSessionUserRepository.findOne({
+          where: { id: identity.userId },
+        });
+        success = await this.finishLogin(req, res!, user, identity, t);
+      } catch {
+        console.warn('[TaonSession] Apple sign-in failed', { stage });
+      }
+      const targetOrigin = this.ctx.frontendHostUri.origin;
+      res!.setHeader('Cache-Control', 'no-store');
+      res!.setHeader('Referrer-Policy', 'no-referrer');
+      res!
+        .type('html')
+        .send(
+          `<!doctype html><meta charset="utf-8"><script>if(window.opener){window.opener.postMessage(${JSON.stringify({ type: 'taon-apple-login', success })},${JSON.stringify(targetOrigin)});}window.close();</script>`,
+        );
+    };
+    //#endregion
+  }
+
+  private getAppleCredentials():
+    | {
+        appleClientId: string;
+        appleTeamId: string;
+        appleKeyId: string;
+        applePrivateKey: string;
+      }
+    | undefined {
+    //#region @backendFunc
+    const apple = this.taonSessionProvider.socialLogin.apple;
+    const { appleClientId, appleTeamId, appleKeyId, applePrivateKey } = apple;
+    if (
+      !apple.enabled ||
+      ![appleClientId, appleTeamId, appleKeyId, applePrivateKey].every(
+        value => typeof value === 'string' && value.trim().length > 0,
+      )
+    ) {
+      return undefined;
+    }
+    return { appleClientId, appleTeamId, appleKeyId, applePrivateKey };
+    //#endregion
+  }
+
+  private async appleBindingHash(value: string): Promise<string> {
+    //#region @backendFunc
+    const digest = await crypto.subtle.digest(
+      'SHA-256',
+      new TextEncoder().encode(value),
+    );
+    return Array.from(new Uint8Array(digest), byte =>
+      byte.toString(16).padStart(2, '0'),
+    ).join('');
+    //#endregion
+  }
+
+  private async finishLogin(
+    req: ExpressRequest,
+    res: ExpressResponse,
+    user: TaonSessionUserEntity | null,
+    loginIdentity: TaonSessionUserIdentityEntity,
+    t: {
+      gettext: (message: string, params?: Record<string, unknown>) => string;
+    },
+  ): Promise<boolean> {
+    //#region @websqlFunc
+    if (!user) {
+      Taon.error({
+        status: getStatusCode(HttpStatusEnum.INVALID_CREDENTIALS),
+        context: 'login',
+        details: 'No user record could be loaded for the sign-in identity.',
+        message: t.gettext(`User is not active`),
+      });
+      return false;
+    }
+
+    if (!user.isActive) {
+      const inactiveUntil = user.inactiveUntil
+        ? new Date(user.inactiveUntil).getTime()
+        : 0;
+      const remainingMilliseconds = inactiveUntil - Date.now();
+      if (remainingMilliseconds > 0) {
+        Taon.error({
+          status: getStatusCode(HttpStatusEnum.INVALID_CREDENTIALS),
+          context: 'login',
+          details: 'The account is temporarily inactive.',
+          code: TaonLoginErrors.INACTIVE_ACCOUNT_FOR_PERIOD,
+          message: t.gettext(
+            'Your account is blocked for [[ days ]] days. Please contact [[ administratorEmail ]] to unblock your account.',
+            {
+              days: Math.ceil(remainingMilliseconds / (24 * 60 * 60 * 1000)),
+              administratorEmail: _.first(
+                this.taonSessionProvider.administratorsEmails,
+              ),
+            },
+          ),
+        });
+      }
+      if (!user.inactiveUntil) {
+        Taon.error({
+          status: getStatusCode(HttpStatusEnum.INVALID_CREDENTIALS),
+          context: 'login',
+          details: 'The account is inactive with no scheduled reactivation.',
+          code: TaonLoginErrors.INACTIVE_ACCOUNT,
+          message: t.gettext(
+            'You are inactive. Please contact [[ administratorEmail ]] to unblock your account.',
+            {
+              administratorEmail: _.first(
+                this.taonSessionProvider.administratorsEmails,
+              ),
+            },
+          ),
+        });
+      }
+    }
+
+    await this.taonSessionUserGroupRepository.ensureConfiguredAdministratorMembership(
+      user.id,
+    );
+
+    //#region create session
+
+    const sessionObjToSave = new TaonSessionEntity().clone({
+      userId: user.id,
+      identityId: loginIdentity.id,
+      authenticationProvider: loginIdentity.provider,
+      ...TaonSessionUtils.getRequestMetadata(req),
+      lastActivityAt: new Date(),
+      expiresAt: new Date(
+        Date.now() +
+          this.taonSessionProvider.cookies.REFRESH_TOKEN_EXPIRES_SECONDS * 1000,
+      ),
+    });
+
+    const session =
+      await this.taonSessionRepository.createSession(sessionObjToSave);
+
+    //#endregion
+
+    //#region create auth tokens
+
+    const accessToken = await this.taonSessionKvRepository.createAccessToken(
+      user.id,
+      session.id,
+    );
+
+    const refreshToken = await this.taonSessionKvRepository.createRefreshToken(
+      user.id,
+      session.id,
+    );
+
+    this.taonSessionKvRepository.setAuthCookies(res, accessToken, refreshToken);
+
+    //#endregion
+
+    return true;
+    //#endregion
+  }
 
   //#region try refresh access token
   public async tryRefreshAccessToken(): Promise<boolean> {

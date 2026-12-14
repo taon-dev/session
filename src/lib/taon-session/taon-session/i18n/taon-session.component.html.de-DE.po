@@ -35,70 +35,74 @@ msgstr "E-Mail-Anmeldung (deaktiviert)"
 msgid "or"
 msgstr ""
 
-#: src/lib/taon-session/taon-session/taon-session.component.html:178
+#: src/lib/taon-session/taon-session/taon-session.component.html:163
+msgid "Sign in with Apple"
+msgstr "Mit Apple anmelden"
+
+#: src/lib/taon-session/taon-session/taon-session.component.html:199
 msgid "Continue with Microsoft"
 msgstr "Weiter mit Microsoft"
 
-#: src/lib/taon-session/taon-session/taon-session.component.html:213
+#: src/lib/taon-session/taon-session/taon-session.component.html:234
 msgid "Enter Password"
 msgstr "Geben Sie das Passwort ein"
 
-#: src/lib/taon-session/taon-session/taon-session.component.html:223
+#: src/lib/taon-session/taon-session/taon-session.component.html:244
 msgid "Password"
 msgstr "Passwort"
 
-#: src/lib/taon-session/taon-session/taon-session.component.html:253
-#: src/lib/taon-session/taon-session/taon-session.component.html:311
+#: src/lib/taon-session/taon-session/taon-session.component.html:274
+#: src/lib/taon-session/taon-session/taon-session.component.html:332
 msgid "Password is"
 msgstr "Passwort ist"
 
-#: src/lib/taon-session/taon-session/taon-session.component.html:253
-#: src/lib/taon-session/taon-session/taon-session.component.html:311
-#: src/lib/taon-session/taon-session/taon-session.component.html:348
+#: src/lib/taon-session/taon-session/taon-session.component.html:274
+#: src/lib/taon-session/taon-session/taon-session.component.html:332
+#: src/lib/taon-session/taon-session/taon-session.component.html:369
 msgid "required"
 msgstr "erforderlich"
 
-#: src/lib/taon-session/taon-session/taon-session.component.html:275
+#: src/lib/taon-session/taon-session/taon-session.component.html:296
 msgid "Enter Registration Password"
 msgstr "Registrierungspasswort eingeben"
 
-#: src/lib/taon-session/taon-session/taon-session.component.html:285
-#: src/lib/taon-session/taon-session/taon-session.component.html:286
+#: src/lib/taon-session/taon-session/taon-session.component.html:306
+#: src/lib/taon-session/taon-session/taon-session.component.html:307
 msgid "Enter Password For New Account"
 msgstr "Passwort für das neue Konto eingeben"
 
-#: src/lib/taon-session/taon-session/taon-session.component.html:318
+#: src/lib/taon-session/taon-session/taon-session.component.html:339
 msgid "Repeat Password"
 msgstr "Passwort wiederholen"
 
-#: src/lib/taon-session/taon-session/taon-session.component.html:347
+#: src/lib/taon-session/taon-session/taon-session.component.html:368
 msgid "Repeated password is"
 msgstr ""
 
-#: src/lib/taon-session/taon-session/taon-session.component.html:368
+#: src/lib/taon-session/taon-session/taon-session.component.html:389
 msgid "{{ t.gettext('Logged in successfully') }}"
 msgstr "{{ t.gettext('Logged in successfully') }}"
 
-#: src/lib/taon-session/taon-session/taon-session.component.html:371
+#: src/lib/taon-session/taon-session/taon-session.component.html:392
 msgid "Logged in successfully"
 msgstr "Erfolgreich angemeldet"
 
-#: src/lib/taon-session/taon-session/taon-session.component.html:380
+#: src/lib/taon-session/taon-session/taon-session.component.html:401
 msgid "Logout"
 msgstr "Abmelden"
 
-#: src/lib/taon-session/taon-session/taon-session.component.html:392
+#: src/lib/taon-session/taon-session/taon-session.component.html:413
 msgid "Welcome"
 msgstr "Willkommen"
 
-#: src/lib/taon-session/taon-session/taon-session.component.html:187
+#: src/lib/taon-session/taon-session/taon-session.component.html:208
 msgid "Login"
 msgstr "Anmelden"
 
-#: src/lib/taon-session/taon-session/taon-session.component.html:194
+#: src/lib/taon-session/taon-session/taon-session.component.html:215
 msgid "Cancel"
 msgstr "Abbrechen"
 
-#: src/lib/taon-session/taon-session/taon-session.component.html:347
+#: src/lib/taon-session/taon-session/taon-session.component.html:368
 msgid "Repeated password is "
 msgstr "Wiederholtes Passwort ist "

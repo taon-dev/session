@@ -40,17 +40,15 @@ export default {
     // console.log('REQUEST DONE!')
     // console.log({ overrideHost });
     // console.log({ env });
-    const onlyMigrationRevertAll = DISPLAY_MIGRATION_SQL_CODE_TYPE === 'down';
     console.log(
       `[WORKER] startFn START env.TAON_DEPLOYMENT_ID=${env.TAON_DEPLOYMENT_ID}`,
     );
-    console.log(`[WORKER] onlyMigrationRevertAll=${onlyMigrationRevertAll}`);
     await startFn({
       overrideExpressApp: app,
       overrideHost,
       cloudflareEnv: env,
       // to apply all I just need clear db.. not need for flag
-      onlyMigrationRevertAll,
+      onlyMigrationRevertAll: DISPLAY_MIGRATION_SQL_CODE_TYPE === 'down',
     });
 
     console.log(

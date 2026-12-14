@@ -74,6 +74,9 @@ export class TaonSessionSocialLoginConfig extends TaonBaseClass {
   declare public apple: {
     enabled?: boolean;
     appleClientId?: string;
+    appleTeamId?: string;
+    appleKeyId?: string;
+    applePrivateKey?: string;
   };
 
   declare public github: {
@@ -434,6 +437,10 @@ export class TaonSessionProvider extends TaonBaseProvider {
   }
 
   clone(): TaonSessionConfig {
+    const socialLogin = this.socialLogin.clone();
+    delete socialLogin.apple.appleTeamId;
+    delete socialLogin.apple.appleKeyId;
+    delete socialLogin.apple.applePrivateKey;
     return {
       isProduction: this.isProduction,
       linkSocialAccountEmail: this.linkSocialAccountEmail,
@@ -441,7 +448,7 @@ export class TaonSessionProvider extends TaonBaseProvider {
       superUsersEmails: this.superUsersEmails,
       cookies: this.cookies.clone(),
       login: this.login.clone(),
-      socialLogin: this.socialLogin.clone(),
+      socialLogin,
     };
   }
 }

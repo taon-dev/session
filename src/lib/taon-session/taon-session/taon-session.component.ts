@@ -14,6 +14,7 @@ import {
   forwardRef,
   output,
   Injector,
+  signal,
 } from '@angular/core';
 import {
   ReactiveFormsModule,
@@ -35,6 +36,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { RouterOutlet } from '@angular/router';
+import { mdiApple } from '@mdi/js';
 import { MtxLoaderModule } from '@ng-matero/extensions/loader';
 import { Translation, TranslateDirective } from '@taon-dev/i18n/src';
 import { walk } from 'lodash-walk-object/src';
@@ -190,6 +192,20 @@ export class TaonSessionComponent implements AfterViewInit, OnInit, OnDestroy {
 
   protected googleButtonLoaded = false;
 
+  protected readonly appleAvailable = signal(false);
+
+  protected readonly appleError = signal(false);
+
+  protected readonly appleIcon = mdiApple;
+
+  private readonly sessionApiService = inject(TaonSessionApiService);
+
+  private applePopup?: Window | null;
+
+  private applePopupTimer?: ReturnType<typeof setInterval>;
+
+  private appleMessageHandler?: (event: MessageEvent) => void;
+
   public whenAllowedAnimationMap = new Map<
     TaonSessionState,
     TaonSessionState[]
@@ -228,7 +244,9 @@ export class TaonSessionComponent implements AfterViewInit, OnInit, OnDestroy {
   }
 
   get isAnySocialLoginEnabled(): boolean {
-    return this.config.socialLogin.isAnySocialLoginEnabled;
+    return (
+      this.config.socialLogin.isAnySocialLoginEnabled || this.appleAvailable()
+    );
   }
 
   get diableLoginByEmail(): boolean {
@@ -236,6 +254,69 @@ export class TaonSessionComponent implements AfterViewInit, OnInit, OnDestroy {
   }
 
   //#endregion
+
+  public loginWithApple(): void {
+    //#region @browser
+    this.appleError.set(false);
+    const url = this.sessionApiService.appleLoginUrl();
+    const popup = window.open(
+      url,
+      'taon-apple-login',
+      'popup,width=520,height=680',
+    );
+    if (!popup) {
+      this.appleError.set(true);
+      return;
+    }
+    this.applePopup = popup;
+    this.taonSessionStateService.setState(TaonSessionState.LOADING_AUTH);
+    const origin = new URL(url, window.location.href).origin;
+    this.appleMessageHandler = event => {
+      if (
+        event.origin !== origin ||
+        event.source !== popup ||
+        event.data?.type !== 'taon-apple-login' ||
+        typeof event.data?.success !== 'boolean'
+      ) {
+        return;
+      }
+      this.cleanupApplePopup();
+      if (event.data.success) {
+        this.taonSessionStateService.setState(TaonSessionState.LOGIN_SUCCESS);
+        this.taonSessionStateService.refresh();
+      } else {
+        this.appleError.set(true);
+        this.taonSessionStateService.setState(
+          TaonSessionState.LOGIN_OR_REGISTER,
+        );
+      }
+    };
+    window.addEventListener('message', this.appleMessageHandler);
+    this.applePopupTimer = setInterval(() => {
+      if (popup.closed) {
+        this.cleanupApplePopup();
+        this.appleError.set(true);
+        this.taonSessionStateService.setState(
+          TaonSessionState.LOGIN_OR_REGISTER,
+        );
+      }
+    }, 500);
+    //#endregion
+  }
+
+  private cleanupApplePopup(): void {
+    //#region @browser
+    if (this.appleMessageHandler) {
+      window.removeEventListener('message', this.appleMessageHandler);
+      this.appleMessageHandler = undefined;
+    }
+    if (this.applePopupTimer) {
+      clearInterval(this.applePopupTimer);
+      this.applePopupTimer = undefined;
+    }
+    this.applePopup = undefined;
+    //#endregion
+  }
 
   constructor() {}
 
@@ -406,6 +487,14 @@ export class TaonSessionComponent implements AfterViewInit, OnInit, OnDestroy {
     );
     this.config = config;
 
+    this.sub.add(
+      this.sessionApiService.appleAvailable().subscribe({
+        next: available => this.appleAvailable.set(available),
+        error: () =>
+          console.warn('[TaonSession] Apple availability check failed'),
+      }),
+    );
+
     this.isLoggedIn$.pipe(take(1)).subscribe();
     //Called after the constructor, initializing input properties, and the first call to ngOnChanges.
     //Add 'implements OnInit' to the class.
@@ -430,6 +519,10 @@ export class TaonSessionComponent implements AfterViewInit, OnInit, OnDestroy {
 
   //#region hooks / on destroy
   ngOnDestroy(): void {
+    //#region @browser
+    this.applePopup?.close();
+    //#endregion
+    this.cleanupApplePopup();
     this.sub.unsubscribe();
     if (!this.isInsideDialog) {
       this.taonSessionStateService.deactivate();
