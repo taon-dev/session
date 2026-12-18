@@ -1,6 +1,6 @@
 import type { EnvOptions } from 'tnp/src';
 
-const env: Partial<EnvOptions> = {
+const env = {
   website: {
     domain: 'session.example.domain.com',
     title: 'Session',
