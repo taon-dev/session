@@ -12,18 +12,18 @@ msgstr "A valid email address is required."
 msgid "This email belongs to multiple accounts. Contact an administrator."
 msgstr "This email belongs to multiple accounts. Contact an administrator."
 
-#: src/lib/taon-session-user/taon-session-user-identity.repository.ts:151
+#: src/lib/taon-session-user/taon-session-user-identity.repository.ts:160
 msgid "Password is required."
 msgstr "Password is required."
 
-#: src/lib/taon-session-user/taon-session-user-identity.repository.ts:176
+#: src/lib/taon-session-user/taon-session-user-identity.repository.ts:185
 msgid "Sign in with your existing provider, then connect email/password in your profile."
 msgstr "Sign in with your existing provider, then connect email/password in your profile."
 
-#: src/lib/taon-session-user/taon-session-user-identity.repository.ts:213
+#: src/lib/taon-session-user/taon-session-user-identity.repository.ts:222
 msgid "Use a verified email from a connected sign-in method."
 msgstr "Use a verified email from a connected sign-in method."
 
-#: src/lib/taon-session-user/taon-session-user-identity.repository.ts:227
+#: src/lib/taon-session-user/taon-session-user-identity.repository.ts:236
 msgid "Email/password is already connected or this email belongs to another account."
 msgstr "Email/password is already connected or this email belongs to another account."
