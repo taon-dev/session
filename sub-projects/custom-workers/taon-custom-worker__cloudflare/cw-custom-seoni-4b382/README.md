@@ -1,3 +1,3 @@
-# cw custom seoni 4 b 382
+# cw custom seoni 4b382
 
 This is custom taon cloudflare worker

@@ -107,54 +107,59 @@ export class TaonSessionButtonComponent implements OnInit, OnDestroy {
   //#region methods / open login dialog
 
   open(state?: TaonSessionState): void {
-    if (
-      UtilsBrowser.isRunningOnMobileDevice &&
-      UtilsBrowser.isEmbeddedBrowser
-    ) {
-      const ref = this.dialog.open(TaonConfirmDialogComponent, {
-        width: '376px',
-        data: {
-          title: this.t.gettext('Unsupported browser'),
-          message: this.t.gettext(
-            'Login is not supported in the embedded browser. Copy the link and open it in Safari or Chrome.',
-          ),
-          confirmText: this.t.gettext('Copy link'),
-          cancelText: this.t.gettext('Cancel'),
-        },
-      });
+    // if (
+    //   UtilsBrowser.isRunningOnMobileDevice &&
+    //   UtilsBrowser.isEmbeddedBrowser
+    // ) {
+    //   const ref = this.dialog.open(TaonConfirmDialogComponent, {
+    //     width: '376px',
+    //     data: {
+    //       title: this.t.gettext('Unsupported browser'),
+    //       message: this.t.gettext(
+    //         'Login is not supported in the embedded browser. Copy the link and open it in Safari or Chrome.',
+    //       ),
+    //       confirmText: this.t.gettext('Copy link'),
+    //       cancelText: this.t.gettext('Cancel'),
+    //     },
+    //   });
 
-      ref.afterClosed().subscribe(async confirmed => {
-        if (!confirmed) {
-          return;
-        }
+    //   ref.afterClosed().subscribe(async confirmed => {
+    //     if (!confirmed) {
+    //       return;
+    //     }
 
-        await navigator.clipboard.writeText(window.location.href);
+    //     await navigator.clipboard.writeText(window.location.href);
 
-        this.snackBar.open(
-          this.t.gettext(
-            'Link copied. Open Safari or Chrome and paste it there.',
-          ),
-          this.t.gettext('OK'),
-          {
-            duration: 5000,
-          },
-        );
-      });
-    } else {
-      const instance = this.dialog.open(TaonSessionComponent, {
-        width: '410px',
-        data: {
-          activeSessionInstanceId:
-            this.taonSessionStateService.active.instanceId,
-        } as TaonSessionAndSessionButtonCommon,
-        autoFocus: true,
-      });
-      const classInstance = instance.componentInstance;
-      classInstance.config = this.config;
-      if (state === TaonSessionState.PROFILE_INFO) {
-        this.taonSessionStateService.executeActionForState(classInstance.form);
-      }
+    //     this.snackBar.open(
+    //       this.t.gettext(
+    //         'Link copied. Open Safari or Chrome and paste it there.',
+    //       ),
+    //       this.t.gettext('OK'),
+    //       {
+    //         duration: 5000,
+    //       },
+    //     );
+    //   });
+    // } else {
+    const isMobile = globalThis.matchMedia('(max-width: 767px)').matches;
+
+    const instance = this.dialog.open(TaonSessionComponent, {
+      width: isMobile ? '100vw' : '410px',
+      height: isMobile ? '100dvh' : undefined,
+      maxWidth: isMobile ? '100vw' : '95vw',
+      maxHeight: isMobile ? '100dvh' : '95dvh',
+      panelClass: isMobile ? 'taon-session-fullscreen-dialog' : undefined,
+      data: {
+        activeSessionInstanceId: this.taonSessionStateService.active.instanceId,
+      } as TaonSessionAndSessionButtonCommon,
+      autoFocus: true,
+    });
+    const classInstance = instance.componentInstance;
+    classInstance.config = this.config;
+    if (state === TaonSessionState.PROFILE_INFO) {
+      this.taonSessionStateService.executeActionForState(classInstance.form);
     }
+    // }
   }
   //#endregion
 

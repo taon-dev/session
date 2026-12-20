@@ -1,10 +1,9 @@
 //#region imports
 import * as os from 'os'; // @backend
 
-import { AsyncPipe, JsonPipe, NgFor } from '@angular/common'; // @browser
+import { AsyncPipe, JsonPipe } from '@angular/common'; // @browser
 import {
   inject,
-  Injectable,
   APP_INITIALIZER,
   ApplicationConfig,
   provideBrowserGlobalErrorListeners,
@@ -15,7 +14,6 @@ import {
 } from '@angular/core'; // @browser
 import { Component } from '@angular/core'; // @browser
 import { VERSION, OnInit } from '@angular/core'; // @browser
-import { toSignal } from '@angular/core/rxjs-interop'; // @browser
 import { MatButtonModule } from '@angular/material/button'; // @browser
 import { MatCardModule } from '@angular/material/card'; // @browser
 import { MatDialog } from '@angular/material/dialog'; // @browser
@@ -30,24 +28,19 @@ import {
 import {
   provideRouter,
   Router,
-  RouterLinkActive,
-  RouterModule,
-  RouterOutlet,
-  ActivatedRoute,
-  Routes,
-  Route,
   withHashLocation,
   withComponentInputBinding,
 } from '@angular/router';
+import { RouterModule, ActivatedRoute, Routes } from '@angular/router'; // @browser
 import { provideServiceWorker } from '@angular/service-worker';
-import { provideServerRendering, withRoutes } from '@angular/ssr';
-import { RenderMode, ServerRoute } from '@angular/ssr';
+import { provideServerRendering } from '@angular/ssr';
+import { withRoutes } from '@angular/ssr'; // @browser
+import { RenderMode } from '@angular/ssr';
+import { ServerRoute } from '@angular/ssr'; // @browser
 import { provideHotToastConfig } from '@ngneat/hot-toast'; // @browser
 import Aura from '@primeng/themes/aura'; // @browser
-import { Translation, TranslationManager } from '@taon-dev/i18n/src';
+import { Translation } from '@taon-dev/i18n/src';
 import {
-  DEFAULT_SESSION_EMAIL,
-  DEFAULT_SESSION_PASSWORD,
   TaonSessionConfig,
   TaonSessionAbstractContext,
   TaonSessionProvider,
@@ -69,34 +62,12 @@ import {
   TaonBaselineBackofficeOutletName,
 } from '@taon-dev/ui/src'; // @browser
 import { providePrimeNG } from 'primeng/config'; // @browser
-import { BehaviorSubject, Observable, map, switchMap } from 'rxjs';
-import {
-  Taon,
-  TaonBaseContext,
-  TAON_CONTEXT,
-  EndpointContext,
-  TaonBaseAngularService,
-  TaonEntity,
-  StringColumn,
-  TaonBaseAbstractEntity,
-  TaonBaseCrudController,
-  TaonController,
-  GET,
-  TaonMigration,
-  TaonBaseMigration,
-  TaonContext,
-  TaonProvider,
-  ClassHelpers,
-} from 'taon/src';
+import { BehaviorSubject } from 'rxjs';
+import { Taon, TaonBaseContext, TAON_CONTEXT, ClassHelpers } from 'taon/src';
 import { TaonAdminService, TaonAdmin } from 'taon/src'; // @browser
 import { TaonStor } from 'taon-storage/src';
-import {
-  TaonNotFoundComponent,
-  TaonSettingsComponent,
-  TaonThemeComponent,
-  TaonThemeService,
-} from 'taon-ui/src'; // @browser
-import { Utils, UtilsOs } from 'tnp-core/src';
+import { TaonSettingsComponent, TaonThemeService } from 'taon-ui/src'; // @browser
+import { UtilsOs } from 'tnp-core/src';
 
 import {
   DEFAULT_EMAIL,
@@ -107,14 +78,7 @@ import {
 } from './app.constants';
 import { TaonSessionProviderOverride } from './app.decorators';
 import { HOST_CONFIG } from './app.hosts';
-import {
-  ENV_ANGULAR_NODE_APP_BUILD_PWA_DISABLE_SERVICE_WORKER,
-  ENV_ANGULAR_NODE_APP_CONFIG_ACCESS_TOKEN_SECRET,
-  ENV_ANGULAR_NODE_APP_CONFIG_GOOGLE_CLIENT_ID,
-  ENV_ANGULAR_NODE_APP_CONFIG_GOOGLE_SECRET,
-  ENV_ANGULAR_NODE_APP_CONFIG_REFRESH_TOKEN_SECRET,
-  ENV_ANGULAR_NODE_APP_CONFIG_SUPER_USERS,
-} from './lib/env/env.angular-node-app';
+import { ENV_ANGULAR_NODE_APP_BUILD_PWA_DISABLE_SERVICE_WORKER } from './lib/env/env.angular-node-app';
 // @placeholder-for-imports
 //#endregion
 
