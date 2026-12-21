@@ -1,6 +1,6 @@
 {
   "name": "@taon-dev/session",
-  "version": "21.0.276",
+  "version": "21.0.277",
   "scripts": {
     "taon init": "taon init",
     "taon start": "taon start",
