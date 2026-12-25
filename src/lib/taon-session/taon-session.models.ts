@@ -9,10 +9,13 @@ export interface TaonSessionAndSessionButtonCommon {
   activeSessionInstanceId: string;
 }
 
+export type GoogleAuthPlatform = 'web' | 'android' | 'ios';
+
 export interface TaonLoginData {
   email?: string;
   password?: string;
   googleCode?: string;
+  googlePlatform?: GoogleAuthPlatform;
 }
 
 export interface GoogleCodeResponse {

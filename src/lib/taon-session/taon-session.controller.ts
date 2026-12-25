@@ -169,6 +169,7 @@ export class TaonSessionController extends TaonBaseController {
         googleClientId,
         googleSecret,
         googleCode,
+        data.googlePlatform ?? 'web',
       );
     } catch (error) {
       const failure =
@@ -266,7 +267,10 @@ export class TaonSessionController extends TaonBaseController {
 
         case TaonSessionIdentityProvider.GOOGLE: {
           const { identity, error, googleData } = await this.getGoogleIdentity(
-            { googleCode: data.googleCode },
+            {
+              googleCode: data.googleCode,
+              googlePlatform: data.googlePlatform,
+            },
             t,
           );
 

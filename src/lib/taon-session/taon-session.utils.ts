@@ -1,4 +1,5 @@
 import type { TaonServerMiddlewareInterceptOptions } from 'ng2-rest/src';
+import { GoogleAuthPlatform } from './taon-session.models';
 
 export namespace TaonSessionUtils {
   export const getRequestMetadata = (
@@ -113,6 +114,7 @@ export namespace TaonSessionUtils {
     clientId: string | undefined,
     clientSecret: string | undefined,
     code: string | undefined,
+    platform: GoogleAuthPlatform = 'web',
   ) {
     //#region @websqlFunc
     if (!clientId) {
@@ -126,6 +128,12 @@ export namespace TaonSessionUtils {
     if (typeof code !== 'string' || !code.trim()) {
       throw new GoogleAuthError('token_exchange', 'missing_authorization_code');
     }
+
+    if (!['web', 'android', 'ios'].includes(platform)) {
+      throw new GoogleAuthError('configuration', 'invalid_platform');
+    }
+
+    const redirectUri = platform === 'web' ? 'postmessage' : '';
 
     const tokenResponse = await runGoogleAuthStep(
       'token_exchange',
@@ -141,11 +149,12 @@ export namespace TaonSessionUtils {
             client_secret: clientSecret,
             code,
             grant_type: 'authorization_code',
-            redirect_uri: 'postmessage',
+            redirect_uri: redirectUri,
           }),
         }),
     );
 
+    // Keep the rest of your existing implementation unchanged.
     let tokens: GoogleTokenResponse | null;
     try {
       tokens = (await tokenResponse.json()) as GoogleTokenResponse | null;

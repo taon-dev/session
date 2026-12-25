@@ -57,7 +57,22 @@ export class TaonSessionCookiesConfig extends TaonBaseClass {
 export class TaonSessionSocialLoginConfig extends TaonBaseClass {
   declare public google: {
     enabled?: boolean;
+    /**
+     * required for web based social login
+     */
     googleClientId?: string;
+    /**
+     * required for social login (add ios oauth identity in google cloud)
+     */
+    googleIosClientId?: string;
+    /**
+     * NOT REQUIRED - only thing requred is oauth identity in google cloud
+     * @deprecated NOT needed => capacitor uses SH1 from android oauth identity
+     */
+    googleAndroidClientId?: string;
+    /**
+     * BACKEND ONLY VALUE
+     */
     googleSecret?: string;
   };
 

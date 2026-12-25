@@ -34,6 +34,7 @@ import {
   TaonLoginErrors,
   TaonSessionState,
 } from './taon-session.models';
+import { Capacitor } from '@capacitor/core';
 
 //#endregion
 
@@ -318,6 +319,7 @@ class TaonSessionStateInstance {
           email: form.controls.email.value!,
           password: passwordField.value!,
           googleCode: googleCodeField.value!,
+          googlePlatform: Capacitor.getPlatform() as 'web' | 'android' | 'ios',
         })
         .pipe(
           take(1),

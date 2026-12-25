@@ -35,6 +35,8 @@ import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { RouterOutlet } from '@angular/router';
+import { Capacitor } from '@capacitor/core';
+import { SocialLogin } from '@capgo/capacitor-social-login';
 import { MtxLoaderModule } from '@ng-matero/extensions/loader';
 import { Translation, TranslateDirective } from '@taon-dev/i18n/src';
 import { walk } from 'lodash-walk-object/src';
@@ -304,7 +306,12 @@ export class TaonSessionComponent implements AfterViewInit, OnInit, OnDestroy {
   //#endregion
 
   //#region google login
+
   private googleCodeClient?: any;
+
+  private static nativeGoogleInit?: Promise<void>;
+
+  private nativeGoogleLoginInProgress = false;
 
   private initGoogleLogin(): void {
     this.googleCodeClient = google.accounts.oauth2.initCodeClient({
@@ -316,7 +323,7 @@ export class TaonSessionComponent implements AfterViewInit, OnInit, OnDestroy {
 
       callback: async (response: GoogleCodeResponse) => {
         if (response.error) {
-          console.error('[google-login]', response);
+          console.error('[google-login]', response.error);
           return;
         }
 
@@ -333,8 +340,74 @@ export class TaonSessionComponent implements AfterViewInit, OnInit, OnDestroy {
     });
   }
 
-  public loginWithGoogle(): void {
-    this.form.controls.googleCode.setErrors({});
+  private async initNativeGoogleLogin(): Promise<void> {
+    const googleConfig = this.config.socialLogin.google;
+
+    TaonSessionComponent.nativeGoogleInit ??= SocialLogin.initialize({
+      google: {
+        webClientId: googleConfig.googleClientId,
+
+        ...(Capacitor.getPlatform() === 'ios'
+          ? {
+              iOSClientId: googleConfig.googleIosClientId,
+              iOSServerClientId: googleConfig.googleClientId,
+            }
+          : {}),
+
+        mode: 'offline',
+      },
+    }).catch(error => {
+      TaonSessionComponent.nativeGoogleInit = undefined;
+      throw error;
+    });
+
+    await TaonSessionComponent.nativeGoogleInit;
+  }
+
+  private async loginWithGoogleNative(): Promise<void> {
+    if (this.nativeGoogleLoginInProgress) {
+      return;
+    }
+
+    this.nativeGoogleLoginInProgress = true;
+
+    try {
+      await this.initNativeGoogleLogin();
+
+      const { result } = await SocialLogin.login({
+        provider: 'google',
+        options: {
+          scopes: ['email', 'profile'],
+          // forceRefreshToken: true,
+        },
+      });
+
+      if (result.responseType !== 'offline' || !result.serverAuthCode) {
+        throw new Error(
+          'Google native login did not return authorization code',
+        );
+      }
+
+      await this.loginWithGoogleCode(result.serverAuthCode);
+    } catch (error) {
+      console.error('[google-native-login]', error);
+
+      this.form.controls.googleCode.setErrors({
+        [TaonLoginErrors.INVALID_SOCIAL_LOGIN]: true,
+      });
+    } finally {
+      this.nativeGoogleLoginInProgress = false;
+    }
+  }
+
+  public async loginWithGoogle(): Promise<void> {
+    this.form.controls.googleCode.setErrors(null);
+
+    if (Capacitor.isNativePlatform()) {
+      await this.loginWithGoogleNative();
+      return;
+    }
+
     if (!this.googleCodeClient) {
       this.initGoogleLogin();
     }
@@ -344,13 +417,15 @@ export class TaonSessionComponent implements AfterViewInit, OnInit, OnDestroy {
 
   private async loginWithGoogleCode(code: string): Promise<void> {
     this.form.controls.googleCode.setValue(code);
-    // this.taonSessionStateService.state.set(TaonSessionState.LOADING_AUTH);
+
     this.form.controls.email.reset();
     this.form.controls.email.setValidators([]);
-    this.form.controls.email.setErrors({});
+    this.form.controls.email.setErrors(null);
     this.form.controls.email.updateValueAndValidity();
+
     this.executeActionForState();
   }
+
   //#endregion
 
   getControlErrorMessage(controlName: string): string | null {

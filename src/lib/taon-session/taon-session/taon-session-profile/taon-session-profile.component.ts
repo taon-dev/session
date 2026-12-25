@@ -46,6 +46,7 @@ import { TaonSessionStateService } from '../../../taon-session/taon-session.stat
 import { TaonSessionUserApiService } from '../../../taon-session-user/taon-session-user-api.service';
 import { TaonSessionUserEntity } from '../../../taon-session-user/taon-session-user.entity';
 import { TaonSessionIdentityProvider } from '../../../taon-session-user/taon-session-user.models';
+import { Capacitor } from '@capacitor/core';
 
 //#endregion
 
@@ -464,6 +465,7 @@ export class TaonSessionProfileComponent implements OnInit {
     this.taonSessionApiService
       .connectIdentity({
         googleCode,
+        googlePlatform: Capacitor.getPlatform() as 'web' | 'android' | 'ios',
       })
       .subscribe(connectedToGoogle => {
         if (connectedToGoogle) {
