@@ -1,5 +1,9 @@
 import type { TaonServerMiddlewareInterceptOptions } from 'ng2-rest/src';
-import { GoogleAuthPlatform } from './taon-session.models';
+
+import type {
+  SocialAuthPlatform,
+  SocialAuthStage,
+} from './taon-session.models';
 
 export namespace TaonSessionUtils {
   export const getRequestMetadata = (
@@ -45,19 +49,9 @@ export namespace TaonSessionUtils {
     //#endregion
   };
 
-  type GoogleAuthStage =
-    | 'configuration'
-    | 'token_exchange'
-    | 'token_response'
-    | 'id_token_header'
-    | 'signing_keys'
-    | 'id_token_signature'
-    | 'id_token_claims'
-    | 'identity_claims';
-
   export class GoogleAuthError extends Error {
     constructor(
-      readonly stage: GoogleAuthStage,
+      readonly stage: SocialAuthStage,
       readonly reason: string,
       readonly httpStatus?: number,
     ) {
@@ -98,7 +92,7 @@ export namespace TaonSessionUtils {
   ]);
 
   async function runGoogleAuthStep<T>(
-    stage: GoogleAuthStage,
+    stage: SocialAuthStage,
     reason: string,
     run: () => T | Promise<T>,
   ): Promise<T> {
@@ -114,7 +108,7 @@ export namespace TaonSessionUtils {
     clientId: string | undefined,
     clientSecret: string | undefined,
     code: string | undefined,
-    platform: GoogleAuthPlatform = 'web',
+    platform: SocialAuthPlatform = 'web',
   ) {
     //#region @websqlFunc
     if (!clientId) {
@@ -347,6 +341,383 @@ export namespace TaonSessionUtils {
   }
   //#endregion
 
+  //#region apple
+  export class AppleAuthError extends Error {
+    constructor(
+      readonly stage: SocialAuthStage,
+      readonly reason: string,
+      readonly httpStatus?: number,
+    ) {
+      super(`${stage}: ${reason}`);
+      this.name = 'AppleAuthError';
+    }
+  }
+
+  interface AppleIdTokenPayload {
+    iss?: unknown;
+    aud?: unknown;
+    sub?: unknown;
+    nonce?: unknown;
+    email?: unknown;
+    email_verified?: unknown;
+    is_private_email?: unknown;
+    exp?: unknown;
+  }
+
+  /**
+   * Accepts only real booleans and the strings 'true' / 'false'.
+   */
+  export function parseBooleanClaim(value: unknown): boolean {
+    return value === true || value === 'true';
+  }
+
+  const APPLE_ISSUER = 'https://appleid.apple.com';
+  const APPLE_AUDIENCE = 'https://appleid.apple.com';
+  const APPLE_TOKEN_URL = 'https://appleid.apple.com/auth/token';
+  const APPLE_PRIVATE_RELAY_DOMAIN = '@privaterelay.appleid.com';
+
+  export async function verifyAppleIdentityToken(
+    idToken: string | undefined,
+    expectedAudience: string | undefined,
+  ) {
+    //#region @websqlFunc
+    if (!expectedAudience) {
+      throw new AppleAuthError('configuration', 'missing_client_id');
+    }
+
+    if (typeof idToken !== 'string' || !idToken.trim()) {
+      throw new AppleAuthError('id_token_header', 'missing_identity_token');
+    }
+
+    const fail = (stage: SocialAuthStage, reason: string) =>
+      new AppleAuthError(stage, reason);
+
+    const payload = (await verifyRs256Jwt(
+      idToken,
+      'https://appleid.apple.com/auth/keys',
+      fail,
+    )) as AppleIdTokenPayload;
+
+    if (payload.iss !== APPLE_ISSUER) {
+      throw new AppleAuthError('id_token_claims', 'invalid_issuer');
+    }
+
+    if (payload.aud !== expectedAudience) {
+      throw new AppleAuthError('id_token_claims', 'audience_mismatch');
+    }
+
+    if (typeof payload.exp !== 'number' || !Number.isFinite(payload.exp)) {
+      throw new AppleAuthError('id_token_claims', 'invalid_expiration');
+    }
+
+    if (payload.exp <= Math.floor(Date.now() / 1000)) {
+      throw new AppleAuthError('id_token_claims', 'token_expired');
+    }
+
+    if (typeof payload.sub !== 'string' || !payload.sub) {
+      throw new AppleAuthError('identity_claims', 'missing_subject');
+    }
+
+    if (typeof payload.nonce !== 'string' || !payload.nonce) {
+      throw new AppleAuthError('id_token_claims', 'missing_nonce');
+    }
+
+    const email =
+      typeof payload.email === 'string' && payload.email.trim()
+        ? payload.email.trim()
+        : undefined;
+
+    return {
+      sub: payload.sub,
+      nonce: payload.nonce,
+      email,
+      emailVerified: !!email && parseBooleanClaim(payload.email_verified),
+      isPrivateEmail:
+        parseBooleanClaim(payload.is_private_email) ||
+        isApplePrivateRelayEmail(email),
+    };
+    //#endregion
+  }
+
+  export async function getAppleTokenNonce(idToken: string | undefined) {
+    //#region @websqlFunc
+    if (
+      typeof idToken !== 'string' ||
+      idToken.length > 16_384 ||
+      idToken.split('.').length !== 3
+    ) {
+      return undefined;
+    }
+    const payloadPart = idToken.split('.')[1];
+    if (!payloadPart) {
+      return undefined;
+    }
+    try {
+      const payload = JSON.parse(decodeBase64UrlToString(payloadPart)) as {
+        nonce?: unknown;
+      };
+      return typeof payload?.nonce === 'string' ? payload.nonce : undefined;
+    } catch {
+      return undefined;
+    }
+    //#endregion
+  }
+
+  export function isApplePrivateRelayEmail(email?: string): boolean {
+    return (
+      typeof email === 'string' &&
+      email.trim().toLowerCase().endsWith(APPLE_PRIVATE_RELAY_DOMAIN)
+    );
+  }
+
+  export async function createAppleClientSecret(options: {
+    teamId?: string;
+    keyId?: string;
+    clientId?: string;
+    privateKey?: () => string | Promise<string>;
+  }): Promise<string> {
+    //#region @websqlFunc
+    const { teamId, keyId, clientId, privateKey } = options;
+    if (!teamId || !keyId || !clientId || !privateKey) {
+      throw new AppleAuthError('configuration', 'missing_client_secret_config');
+    }
+
+    let pem: string;
+    try {
+      pem = await privateKey();
+    } catch {
+      throw new AppleAuthError('configuration', 'private_key_unavailable');
+    }
+    if (typeof pem !== 'string') {
+      throw new AppleAuthError('configuration', 'invalid_private_key');
+    }
+    const encodedKey = pem
+      .replace(/-----BEGIN PRIVATE KEY-----/g, '')
+      .replace(/-----END PRIVATE KEY-----/g, '')
+      .replace(/\s/g, '');
+    if (!encodedKey) {
+      throw new AppleAuthError('configuration', 'invalid_private_key');
+    }
+
+    let signingKey: CryptoKey;
+    try {
+      signingKey = await crypto.subtle.importKey(
+        'pkcs8',
+        decodeBase64UrlToBytes(
+          encodedKey.replace(/\+/g, '-').replace(/\//g, '_'),
+        ),
+        { name: 'ECDSA', namedCurve: 'P-256' },
+        false,
+        ['sign'],
+      );
+    } catch {
+      throw new AppleAuthError('configuration', 'invalid_private_key');
+    }
+
+    const issuedAt = Math.floor(Date.now() / 1000);
+    const header = encodeBase64Url(
+      JSON.stringify({ alg: 'ES256', kid: keyId, typ: 'JWT' }),
+    );
+    const payload = encodeBase64Url(
+      JSON.stringify({
+        iss: teamId,
+        iat: issuedAt,
+        exp: issuedAt + 5 * 60,
+        aud: APPLE_AUDIENCE,
+        sub: clientId,
+      }),
+    );
+    const unsigned = `${header}.${payload}`;
+
+    try {
+      const signature = await crypto.subtle.sign(
+        { name: 'ECDSA', hash: 'SHA-256' },
+        signingKey,
+        new TextEncoder().encode(unsigned),
+      );
+      return `${unsigned}.${encodeBase64Url(new Uint8Array(signature))}`;
+    } catch {
+      throw new AppleAuthError('configuration', 'client_secret_sign_failed');
+    }
+    //#endregion
+  }
+
+  export async function exchangeAppleAuthorizationCode(options: {
+    code?: string;
+    clientId?: string;
+    redirectUri?: string;
+    teamId?: string;
+    keyId?: string;
+    privateKey?: () => string | Promise<string>;
+  }): Promise<string> {
+    //#region @websqlFunc
+    const { code, clientId, redirectUri } = options;
+    if (!clientId || !redirectUri) {
+      throw new AppleAuthError('configuration', 'missing_code_exchange_config');
+    }
+    if (typeof code !== 'string' || !code.trim() || code.length > 8192) {
+      throw new AppleAuthError('token_exchange', 'invalid_authorization_code');
+    }
+
+    const clientSecret = await createAppleClientSecret(options);
+    let response: Response;
+    try {
+      response = await fetch(APPLE_TOKEN_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: new URLSearchParams({
+          client_id: clientId,
+          client_secret: clientSecret,
+          code,
+          grant_type: 'authorization_code',
+          redirect_uri: redirectUri,
+        }),
+      });
+    } catch {
+      throw new AppleAuthError('token_exchange', 'request_failed');
+    }
+
+    let tokenResponse: { id_token?: unknown; error?: unknown } | null;
+    try {
+      tokenResponse = (await response.json()) as {
+        id_token?: unknown;
+        error?: unknown;
+      } | null;
+    } catch {
+      throw new AppleAuthError(
+        'token_response',
+        'invalid_json',
+        response.status,
+      );
+    }
+
+    if (!response.ok) {
+      const acceptedErrors = new Set([
+        'invalid_request',
+        'invalid_client',
+        'invalid_grant',
+        'unauthorized_client',
+        'unsupported_grant_type',
+      ]);
+      const reason =
+        typeof tokenResponse?.error === 'string' &&
+        acceptedErrors.has(tokenResponse.error)
+          ? tokenResponse.error
+          : 'request_rejected';
+      throw new AppleAuthError('token_exchange', reason, response.status);
+    }
+
+    if (
+      typeof tokenResponse?.id_token !== 'string' ||
+      !tokenResponse.id_token
+    ) {
+      throw new AppleAuthError(
+        'token_response',
+        'missing_id_token',
+        response.status,
+      );
+    }
+    return tokenResponse.id_token;
+    //#endregion
+  }
+
+  async function verifyRs256Jwt(
+    token: string,
+    jwksUrl: string,
+    fail: (stage: SocialAuthStage, reason: string) => Error,
+  ): Promise<Record<string, unknown>> {
+    const [encodedHeader, encodedPayload, encodedSignature, extraPart] =
+      token.split('.');
+
+    if (
+      !encodedHeader ||
+      !encodedPayload ||
+      !encodedSignature ||
+      extraPart !== undefined
+    ) {
+      throw fail('id_token_header', 'malformed_token');
+    }
+
+    let header: { alg?: unknown; kid?: unknown } | null;
+    try {
+      header = JSON.parse(decodeBase64UrlToString(encodedHeader));
+    } catch {
+      throw fail('id_token_header', 'invalid_header');
+    }
+
+    if (header?.alg !== 'RS256') {
+      throw fail('id_token_header', 'unsupported_algorithm');
+    }
+
+    if (typeof header.kid !== 'string' || !header.kid) {
+      throw fail('id_token_header', 'missing_key_id');
+    }
+
+    let response: Response;
+    try {
+      response = await fetch(jwksUrl);
+    } catch {
+      throw fail('signing_keys', 'request_failed');
+    }
+
+    if (!response.ok) {
+      throw fail('signing_keys', 'request_rejected');
+    }
+
+    let jwks: { keys?: GoogleJwk[] } | null;
+    try {
+      jwks = (await response.json()) as { keys?: GoogleJwk[] } | null;
+    } catch {
+      throw fail('signing_keys', 'invalid_json');
+    }
+
+    if (!Array.isArray(jwks?.keys)) {
+      throw fail('signing_keys', 'invalid_key_set');
+    }
+
+    const jwk = jwks.keys.find(key => key?.kid === header.kid);
+
+    if (!jwk) {
+      throw fail('signing_keys', 'key_not_found');
+    }
+
+    let validSignature: boolean;
+    try {
+      const publicKey = await crypto.subtle.importKey(
+        'jwk',
+        jwk,
+        { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' },
+        false,
+        ['verify'],
+      );
+      validSignature = await crypto.subtle.verify(
+        'RSASSA-PKCS1-v1_5',
+        publicKey,
+        decodeBase64UrlToBytes(encodedSignature),
+        new TextEncoder().encode(`${encodedHeader}.${encodedPayload}`),
+      );
+    } catch {
+      throw fail('id_token_signature', 'verification_failed');
+    }
+
+    if (!validSignature) {
+      throw fail('id_token_signature', 'invalid_signature');
+    }
+
+    try {
+      const payload = JSON.parse(decodeBase64UrlToString(encodedPayload));
+      if (!payload || typeof payload !== 'object') {
+        throw new Error();
+      }
+      return payload;
+    } catch {
+      throw fail('id_token_claims', 'invalid_payload');
+    }
+  }
+  //#endregion
+
   //#region base64 url
   function decodeBase64UrlToBytes(input: string) {
     const base64 = input.replace(/-/g, '+').replace(/_/g, '/');
@@ -359,6 +730,19 @@ export namespace TaonSessionUtils {
     }
 
     return bytes;
+  }
+
+  function encodeBase64Url(input: string | Uint8Array): string {
+    const bytes =
+      typeof input === 'string' ? new TextEncoder().encode(input) : input;
+    let binary = '';
+    for (const byte of bytes) {
+      binary += String.fromCharCode(byte);
+    }
+    return btoa(binary)
+      .replace(/\+/g, '-')
+      .replace(/\//g, '_')
+      .replace(/=+$/g, '');
   }
 
   function decodeBase64UrlToString(input: string): string {

@@ -67,8 +67,11 @@ export * from './taon-role/taon-role.entity';
 export * from './taon-role/taon-role.models'; 
 export * from './taon-role/taon-role.provider'; 
 export * from './taon-role/taon-role.repository'; 
+export * from './taon-session/taon-session-auth-transaction.entity';
+export * from './taon-session/taon-session-auth-transaction.repository';
 export * from './taon-session/taon-session.abstract.context'; 
 export * from './taon-session/taon-session.api.service'; // @browser
+export * from './taon-session/taon-session.apple-login'; 
 export * from './taon-session/taon-session.config.service'; // @browser
 export * from './taon-session/taon-session.controller'; 
 export * from './taon-session/taon-session.entity'; 
@@ -139,6 +142,7 @@ export * from './taon-session-user/taon-session-backoffice-users/taon-session-us
 export * from './taon-session/taon-profile/taon-profile-picture/taon-profile-picture.component'; // @browser
 export * from './taon-session/taon-profile/taon-profile-picture/taon-profile-picture.models'; 
 export * from './taon-session/taon-profile/taon-profile-picture/taon-profile-picture.routes'; // @browser
+export * from './taon-session/taon-session/social-buttons/apple-login-register-button.component'; // @browser
 export * from './taon-session/taon-session/social-buttons/google-login-register-button.component'; // @browser
 export * from './taon-session/taon-session/taon-session-profile/taon-session-profile.component'; // @browser
 export * from './taon-session/taon-session/taon-session-profile/taon-session-profile.models'; 

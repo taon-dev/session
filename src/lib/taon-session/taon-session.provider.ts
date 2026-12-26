@@ -88,7 +88,40 @@ export class TaonSessionSocialLoginConfig extends TaonBaseClass {
 
   declare public apple: {
     enabled?: boolean;
+
+    /**
+     * Apple Services ID for web and Android authentication.
+     */
     appleClientId?: string;
+
+    /**
+     * Apple Bundle ID for native iOS authentication.
+     */
+    appleClientIdCapacitoriOS?: string;
+
+    /**
+     * HTTPS return URL registered for the Services ID.
+     */
+    appleRedirectUri?: string;
+
+    //#region @backend
+
+    /**
+     * Apple Developer Team ID.
+     */
+    appleTeamId?: string;
+
+    /**
+     * Identifier of the Sign in with Apple private key.
+     */
+    appleKeyId?: string;
+
+    /**
+     * Decrypted contents of the Apple .p8 private key.
+     */
+    applePrivateKey?:  string;
+
+    //#endregion
   };
 
   declare public github: {

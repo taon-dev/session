@@ -4,14 +4,14 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: src/lib/taon-session/taon-session.models.ts:51
+#: src/lib/taon-session/taon-session.models.ts:89
 msgid "Invalid Password"
 msgstr "Ungültiges Passwort"
 
-#: src/lib/taon-session/taon-session.models.ts:54
+#: src/lib/taon-session/taon-session.models.ts:92
 msgid "Unable to log in with a social account."
 msgstr "Anmeldung mit einem Social-Media-Konto nicht möglich"
 
-#: src/lib/taon-session/taon-session.models.ts:58
+#: src/lib/taon-session/taon-session.models.ts:96
 msgid "Passwords do not match each other"
 msgstr "Die Passwörter stimmen nicht überein."

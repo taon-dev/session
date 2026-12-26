@@ -40,7 +40,7 @@ import { SocialLogin } from '@capgo/capacitor-social-login';
 import { MtxLoaderModule } from '@ng-matero/extensions/loader';
 import { Translation, TranslateDirective } from '@taon-dev/i18n/src';
 import { walk } from 'lodash-walk-object/src';
-import { Subscription, take } from 'rxjs';
+import { firstValueFrom, Subscription, take } from 'rxjs';
 import { Taon } from 'taon/src';
 import {
   TaonSlideContentContentChildComponent,
@@ -51,6 +51,12 @@ import { _ } from 'tnp-core/src';
 import { TaonAuthContextEntity } from '../../taon-auth-context/taon-auth-context.entity';
 import { TaonProfilePictureComponent } from '../taon-profile/taon-profile-picture';
 import { TaonSessionApiService } from '../taon-session.api.service';
+import {
+  getSocialAuthPlatform,
+  isAppleLoginAvailable,
+  isAppleLoginCancelled,
+  requestAppleAuthentication,
+} from '../taon-session.apple-login';
 import { TaonSessionConfigService } from '../taon-session.config.service';
 import {
   GoogleCodeResponse,
@@ -63,6 +69,7 @@ import { TaonSessionConfig } from '../taon-session.provider';
 import { TaonSessionStateService } from '../taon-session.state.service';
 import { TaonSessionValidator } from '../taon-session.validators';
 
+import { AppleLoginRegisterButtonComponent } from './social-buttons/apple-login-register-button.component';
 import { GoogleLoginRegisterButtonComponent } from './social-buttons/google-login-register-button.component';
 import { TaonSessionProfileComponent } from './taon-session-profile/taon-session-profile.component';
 //#endregion
@@ -106,6 +113,7 @@ const t = Translation.for(Taon.__FILE_RELATIVE_PATH, Taon.LANG_IMPORT_MAP);
     TaonSlideContentContentChildComponent,
     A11yModule,
     GoogleLoginRegisterButtonComponent,
+    AppleLoginRegisterButtonComponent,
     TaonSessionProfileComponent,
     TaonProfilePictureComponent,
     //#endregion
@@ -149,6 +157,8 @@ export class TaonSessionComponent implements AfterViewInit, OnInit, OnDestroy {
 
   public activeSessionInstanceId: string;
 
+  protected readonly taonSessionApiService = inject(TaonSessionApiService);
+
   public taonSessionStateService: TaonSessionStateService = inject(
     TaonSessionStateService,
   );
@@ -171,6 +181,10 @@ export class TaonSessionComponent implements AfterViewInit, OnInit, OnDestroy {
       password: new FormControl('', []),
       passwordRepeat: new FormControl('', []),
       googleCode: new FormControl('', []),
+      appleIdToken: new FormControl('', []),
+      appleAuthorizationCode: new FormControl('', []),
+      appleState: new FormControl('', []),
+      appleHandoffCode: new FormControl('', []),
       state: new FormControl(this.taonSessionStateService.currentValue, []),
     },
     {
@@ -223,6 +237,10 @@ export class TaonSessionComponent implements AfterViewInit, OnInit, OnDestroy {
 
   get googleClientId(): string {
     return this.config.socialLogin.google.googleClientId;
+  }
+
+  get isAppleLoginAvailable(): boolean {
+    return isAppleLoginAvailable(this.config.socialLogin.apple);
   }
 
   get microsoftClientId(): string {
@@ -334,8 +352,8 @@ export class TaonSessionComponent implements AfterViewInit, OnInit, OnDestroy {
         await this.loginWithGoogleCode(response.code);
       },
 
-      error_callback: (error: any) => {
-        console.error('[google-login-popup]', error);
+      error_callback: () => {
+        console.warn('[google-login-popup] Authentication failed');
       },
     });
   }
@@ -389,8 +407,8 @@ export class TaonSessionComponent implements AfterViewInit, OnInit, OnDestroy {
       }
 
       await this.loginWithGoogleCode(result.serverAuthCode);
-    } catch (error) {
-      console.error('[google-native-login]', error);
+    } catch {
+      console.warn('[google-native-login] Authentication failed');
 
       this.form.controls.googleCode.setErrors({
         [TaonLoginErrors.INVALID_SOCIAL_LOGIN]: true,
@@ -426,6 +444,54 @@ export class TaonSessionComponent implements AfterViewInit, OnInit, OnDestroy {
     this.executeActionForState();
   }
 
+  //#endregion
+
+  //#region apple login
+  protected appleLoginInProgress = false;
+
+  public async loginWithApple(): Promise<void> {
+    if (this.appleLoginInProgress) {
+      return;
+    }
+
+    this.appleLoginInProgress = true;
+    this.form.controls.appleIdToken.setErrors(null);
+
+    try {
+      const platform = getSocialAuthPlatform();
+      const transaction = await firstValueFrom(
+        this.taonSessionApiService.createAppleLoginTransaction(platform),
+      );
+      const result = await requestAppleAuthentication(
+        this.config.socialLogin.apple,
+        transaction,
+      );
+
+      this.form.controls.appleIdToken.setValue(result.appleIdToken || '');
+      this.form.controls.appleAuthorizationCode.setValue(
+        result.appleAuthorizationCode || '',
+      );
+      this.form.controls.appleState.setValue(result.appleState || '');
+      this.form.controls.appleHandoffCode.setValue(
+        result.appleHandoffCode || '',
+      );
+
+      this.form.controls.email.reset();
+      this.form.controls.email.setValidators([]);
+      this.form.controls.email.setErrors(null);
+      this.form.controls.email.updateValueAndValidity();
+
+      this.executeActionForState();
+    } catch (error) {
+      if (!isAppleLoginCancelled(error)) {
+        this.form.controls.appleIdToken.setErrors({
+          [TaonLoginErrors.INVALID_SOCIAL_LOGIN]: true,
+        });
+      }
+    } finally {
+      this.appleLoginInProgress = false;
+    }
+  }
   //#endregion
 
   getControlErrorMessage(controlName: string): string | null {
@@ -530,6 +596,7 @@ export class TaonSessionComponent implements AfterViewInit, OnInit, OnDestroy {
           this.form.controls.state.setValue(currentState);
           if (currentState === TaonSessionState.LOGIN_OR_REGISTER) {
             this.form.controls.googleCode.setValue('');
+            this.form.controls.appleIdToken.setValue('');
           }
           this.updateValidatorsFor(currentState);
           // console.log({ currentState });

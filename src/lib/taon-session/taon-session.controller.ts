@@ -30,10 +30,22 @@ import { TaonSessionUserIdentityEntity } from '../taon-session-user/taon-session
 import { TaonSessionUserIdentityRepository } from '../taon-session-user/taon-session-user-identity.repository';
 import { TaonSessionUserRepository } from '../taon-session-user/taon-session-user.repository';
 
+import { TaonSessionAuthTransactionEntity } from './taon-session-auth-transaction.entity';
+import {
+  matchesTransaction,
+  TaonSessionAuthTransactionRepository,
+} from './taon-session-auth-transaction.repository';
 import { TaonSessionEntity } from './taon-session.entity';
 import { TaonSessionKvRepository } from './taon-session.kv.repository';
 import { TaonSessionMiddleware } from './taon-session.middleware';
-import { TaonLoginData, TaonLoginErrors } from './taon-session.models';
+import {
+  AppleAuthorizationCallback,
+  AppleAuthOperation,
+  AppleAuthTransactionResponse,
+  SocialAuthPlatform,
+  TaonLoginData,
+  TaonLoginErrors,
+} from './taon-session.models';
 import { TaonSessionProvider } from './taon-session.provider';
 import { TaonSessionRepository } from './taon-session.repository';
 import { TaonSessionUtils } from './taon-session.utils';
@@ -55,6 +67,9 @@ const t = Translation.for(Taon.__FILE_RELATIVE_PATH, Taon.LANG_IMPORT_MAP);
     'context',
     'emptyContext',
     'connectIdentity',
+    'createAppleLoginTransaction',
+    'createAppleConnectTransaction',
+    'appleCallback',
     'disconnectIdentity',
     'usernameAvailable',
     'changeUsername',
@@ -84,6 +99,10 @@ export class TaonSessionController extends TaonBaseController {
   );
 
   protected readonly taonSessionRepository = this.inject(TaonSessionRepository);
+
+  protected readonly taonSessionAuthTransactionRepository = this.inject(
+    TaonSessionAuthTransactionRepository,
+  );
 
   protected readonly taonSessionUserGroupRepository = this.inject(
     TaonSessionUserGroupRepository,
@@ -218,6 +237,524 @@ export class TaonSessionController extends TaonBaseController {
   }
   //#endregion
 
+  //#region apple authentication transactions
+  @POST()
+  createAppleLoginTransaction(
+    @Body('platform') platform: SocialAuthPlatform,
+  ): Taon.Response<AppleAuthTransactionResponse> {
+    //#region @websqlFunc
+    return async req => {
+      return this.createAppleTransaction(platform, 'login', req);
+    };
+    //#endregion
+  }
+
+  @POST({
+    middlewares: ({ parentMiddlewares }) => ({
+      TaonSessionMiddleware,
+      ...parentMiddlewares,
+    }),
+  })
+  createAppleConnectTransaction(
+    @Body('platform') platform: SocialAuthPlatform,
+  ): Taon.Response<AppleAuthTransactionResponse> {
+    //#region @websqlFunc
+    return async req => {
+      const userId = optionalNumber(req.userId);
+      const sessionId = optionalNumber(req.sessionId);
+      if (!userId || !sessionId) {
+        Taon.error({
+          status: getStatusCode(HttpStatusEnum.UNAUTHORIZED),
+          message: 'An authenticated session is required to connect Apple.',
+        });
+      }
+      return this.createAppleTransaction(
+        platform,
+        'connect',
+        req,
+        userId,
+        sessionId,
+      );
+    };
+    //#endregion
+  }
+
+  @POST()
+  appleCallback(
+    @Body() callback: AppleAuthorizationCallback,
+  ): Taon.Response<string> {
+    //#region @websqlFunc
+    return async (_req, res) => {
+      try {
+        if (callback?.error) {
+          this.redirectAppleApp(res, 'cancelled');
+          return '';
+        }
+        if (!callback?.state || !callback?.code) {
+          Taon.error({
+            status: getStatusCode(HttpStatusEnum.BAD_REQUEST),
+            message: 'Invalid Apple authentication callback.',
+          });
+          return '';
+        }
+
+        const transaction =
+          await this.taonSessionAuthTransactionRepository.findPendingByState(
+            callback.state,
+          );
+        const apple = this.taonSessionProvider.socialLogin.apple;
+        if (
+          !transaction ||
+          !apple.enabled ||
+          transaction.platform !== 'android' ||
+          transaction.clientId !== apple.appleClientId ||
+          transaction.redirectUri !== apple.appleRedirectUri ||
+          !matchesTransaction(transaction, {
+            operation: transaction.operation,
+            platform: 'android',
+            contextName: this.ctx.contextName,
+            userId: transaction.userId,
+            sessionId: transaction.sessionId,
+          })
+        ) {
+          Taon.error({
+            status: getStatusCode(HttpStatusEnum.INVALID_CREDENTIALS),
+            message: 'Invalid Apple authentication transaction.',
+          });
+          return '';
+        }
+        if (
+          !(await this.taonSessionAuthTransactionRepository.claimPending(
+            transaction,
+          ))
+        ) {
+          Taon.error({
+            status: getStatusCode(HttpStatusEnum.INVALID_CREDENTIALS),
+            message: 'Apple authentication transaction was already used.',
+          });
+          return '';
+        }
+
+        const identity = await this.exchangeAndVerifyAppleCode(
+          callback.code,
+          transaction,
+        );
+        const handoffCode =
+          await this.taonSessionAuthTransactionRepository.completeWithHandoff(
+            transaction,
+            {
+              subject: identity.sub,
+              email: identity.email,
+              emailVerified: identity.emailVerified,
+              privateEmail: identity.isPrivateEmail,
+            },
+          );
+        this.redirectAppleApp(res, 'handoff', handoffCode);
+        return '';
+      } catch (error) {
+        const failure =
+          error instanceof TaonSessionUtils.AppleAuthError ? error : undefined;
+        console.warn('[TaonSession] Apple callback failed', {
+          stage: failure?.stage ?? 'unknown',
+          reason: failure?.reason ?? 'callback_failed',
+          httpStatus: failure?.httpStatus,
+        });
+        Taon.error({
+          status: getStatusCode(HttpStatusEnum.INVALID_CREDENTIALS),
+          message: 'Apple authentication failed.',
+        });
+        return '';
+      }
+    };
+    //#endregion
+  }
+
+  private async createAppleTransaction(
+    platform: SocialAuthPlatform,
+    operation: AppleAuthOperation,
+    req: any,
+    userId?: number,
+    sessionId?: number,
+  ): Promise<AppleAuthTransactionResponse> {
+    //#region @backendFunc
+    const apple = this.taonSessionProvider.socialLogin.apple;
+    if (platform !== 'web' && platform !== 'android' && platform !== 'ios') {
+      Taon.error({
+        status: getStatusCode(HttpStatusEnum.BAD_REQUEST),
+        context: 'createAppleTransaction',
+        message: 'Invalid Apple authentication platform.',
+      });
+    }
+    const clientId =
+      platform === 'ios'
+        ? apple.appleClientIdCapacitoriOS
+        : apple.appleClientId;
+    const redirectUri = platform === 'ios' ? undefined : apple.appleRedirectUri;
+    if (
+      !apple.enabled ||
+      !clientId ||
+      (platform !== 'ios' && !redirectUri) ||
+      (platform === 'android' && !this.ctx.appId) ||
+      (platform !== 'ios' &&
+        (!apple.appleTeamId || !apple.appleKeyId || !apple.applePrivateKey))
+    ) {
+      Taon.error({
+        status: getStatusCode(HttpStatusEnum.SERVICE_UNAVAILABLE),
+        context: 'createAppleTransaction',
+        details: 'Apple sign-in backend configuration is incomplete.',
+        message: 'Apple sign-in is not configured.',
+      });
+    }
+    if (platform !== 'ios') {
+      await TaonSessionUtils.createAppleClientSecret({
+        teamId: apple.appleTeamId,
+        keyId: apple.appleKeyId,
+        clientId,
+        privateKey: apple.applePrivateKey,
+      });
+    }
+
+    const metadata = TaonSessionUtils.getRequestMetadata(req);
+    const transaction =
+      await this.taonSessionAuthTransactionRepository.createAppleTransaction({
+        platform,
+        operation,
+        clientId: clientId!,
+        redirectUri,
+        contextName: this.ctx.contextName,
+        userId,
+        sessionId,
+        callerIp: metadata.ip,
+      });
+    const authorizationUrl =
+      platform === 'android'
+        ? this.buildAppleAuthorizationUrl(transaction)
+        : undefined;
+    return {
+      ...transaction,
+      authorizationUrl,
+      appReturnUri:
+        platform === 'android' ? `${this.ctx.appId}://apple-auth` : undefined,
+    };
+    //#endregion
+  }
+
+  private buildAppleAuthorizationUrl(
+    transaction: AppleAuthTransactionResponse,
+  ): string {
+    const url = new URL('https://appleid.apple.com/auth/authorize');
+    url.searchParams.set('client_id', transaction.clientId);
+    url.searchParams.set('redirect_uri', transaction.redirectUri!);
+    url.searchParams.set('response_type', 'code');
+    url.searchParams.set('response_mode', 'form_post');
+    url.searchParams.set('scope', 'email');
+    url.searchParams.set('state', transaction.state);
+    url.searchParams.set('nonce', transaction.nonce);
+    return url.toString();
+  }
+
+  private redirectAppleApp(
+    res: any,
+    result: 'cancelled' | 'handoff',
+    handoffCode?: string,
+  ): void {
+    const returnUri = new URL(`${this.ctx.appId}://apple-auth`);
+    returnUri.searchParams.set(result, handoffCode || '1');
+    res.redirect(302, returnUri.toString());
+  }
+  //#endregion
+
+  //#region get apple identity
+  private async getAppleIdentity(
+    data: TaonLoginData,
+    t: { gettext: (message: string) => string },
+    req: any,
+    operation: AppleAuthOperation,
+  ): Promise<{
+    identity?: TaonSessionUserIdentityEntity | null | undefined;
+    error: boolean;
+    appleData?: Awaited<
+      ReturnType<typeof TaonSessionUtils.verifyAppleIdentityToken>
+    >;
+  }> {
+    //#region @backendFunc
+    const apple = this.taonSessionProvider.socialLogin.apple;
+
+    let appleData: Awaited<
+      ReturnType<typeof TaonSessionUtils.verifyAppleIdentityToken>
+    >;
+
+    try {
+      if (!apple.enabled) {
+        throw new TaonSessionUtils.AppleAuthError(
+          'configuration',
+          'apple_disabled',
+        );
+      }
+
+      const platform = data.applePlatform;
+      if (platform !== 'ios' && platform !== 'web' && platform !== 'android') {
+        throw new TaonSessionUtils.AppleAuthError(
+          'configuration',
+          'missing_platform',
+        );
+      }
+      const expectedOperation = operation;
+      const userId =
+        operation === 'connect' ? optionalNumber(req.userId) : undefined;
+      const sessionId =
+        operation === 'connect' ? optionalNumber(req.sessionId) : undefined;
+      if (operation === 'connect' && (!userId || !sessionId)) {
+        throw new TaonSessionUtils.AppleAuthError(
+          'configuration',
+          'missing_link_session',
+        );
+      }
+
+      if (data.appleHandoffCode) {
+        const transaction =
+          await this.taonSessionAuthTransactionRepository.consumeHandoff(
+            data.appleHandoffCode,
+            {
+              operation: expectedOperation,
+              platform,
+              contextName: this.ctx.contextName,
+              userId,
+              sessionId,
+            },
+          );
+        if (!transaction?.subject) {
+          throw new TaonSessionUtils.AppleAuthError(
+            'id_token_claims',
+            'invalid_handoff',
+          );
+        }
+        appleData = {
+          sub: transaction.subject,
+          nonce: '',
+          email: transaction.email,
+          emailVerified: transaction.emailVerified,
+          isPrivateEmail: transaction.privateEmail,
+        };
+      } else {
+        if (
+          (platform === 'web' && !data.appleAuthorizationCode) ||
+          platform === 'android' ||
+          (platform === 'ios' && data.appleAuthorizationCode)
+        ) {
+          throw new TaonSessionUtils.AppleAuthError(
+            'id_token_claims',
+            'authorization_code_required',
+          );
+        }
+        const expectedClientId =
+          platform === 'ios'
+            ? apple.appleClientIdCapacitoriOS
+            : apple.appleClientId;
+        if (!expectedClientId) {
+          throw new TaonSessionUtils.AppleAuthError(
+            'configuration',
+            'missing_client_id',
+          );
+        }
+
+        let transaction: TaonSessionAuthTransactionEntity | null;
+        if (data.appleAuthorizationCode) {
+          if (platform !== 'web' || !data.appleState) {
+            throw new TaonSessionUtils.AppleAuthError(
+              'id_token_claims',
+              'invalid_authorization_flow',
+            );
+          }
+          transaction =
+            await this.taonSessionAuthTransactionRepository.findPendingByState(
+              data.appleState,
+            );
+        } else {
+          const nonce = await TaonSessionUtils.getAppleTokenNonce(
+            data.appleIdToken,
+          );
+          transaction = nonce
+            ? await this.taonSessionAuthTransactionRepository.findPendingByNonce(
+                nonce,
+              )
+            : null;
+        }
+
+        if (
+          !transaction ||
+          transaction.clientId !== expectedClientId ||
+          transaction.redirectUri !==
+            (platform === 'ios' ? undefined : apple.appleRedirectUri) ||
+          !matchesTransaction(transaction, {
+            operation: expectedOperation,
+            platform,
+            contextName: this.ctx.contextName,
+            userId,
+            sessionId,
+          })
+        ) {
+          throw new TaonSessionUtils.AppleAuthError(
+            'id_token_claims',
+            'invalid_auth_transaction',
+          );
+        }
+
+        if (
+          !(await this.taonSessionAuthTransactionRepository.claimPending(
+            transaction,
+          ))
+        ) {
+          throw new TaonSessionUtils.AppleAuthError(
+            'id_token_claims',
+            'nonce_already_consumed',
+          );
+        }
+        if (data.appleAuthorizationCode) {
+          appleData = await this.exchangeAndVerifyAppleCode(
+            data.appleAuthorizationCode,
+            transaction,
+          );
+          if (data.appleIdToken) {
+            const browserToken =
+              await TaonSessionUtils.verifyAppleIdentityToken(
+                data.appleIdToken,
+                expectedClientId,
+              );
+            if (
+              browserToken.sub !== appleData.sub ||
+              browserToken.nonce !== appleData.nonce ||
+              (browserToken.email &&
+                appleData.email &&
+                (browserToken.email.toLowerCase() !==
+                  appleData.email.toLowerCase() ||
+                  browserToken.emailVerified !== appleData.emailVerified ||
+                  browserToken.isPrivateEmail !== appleData.isPrivateEmail))
+            ) {
+              throw new TaonSessionUtils.AppleAuthError(
+                'identity_claims',
+                'token_identity_mismatch',
+              );
+            }
+            if (!appleData.email && browserToken.email) {
+              appleData = {
+                ...appleData,
+                email: browserToken.email,
+                emailVerified: browserToken.emailVerified,
+                isPrivateEmail: browserToken.isPrivateEmail,
+              };
+            }
+          }
+        } else {
+          appleData = await TaonSessionUtils.verifyAppleIdentityToken(
+            data.appleIdToken,
+            expectedClientId,
+          );
+        }
+        if (
+          (await TaonSessionAuthTransactionRepository.hashValue(
+            appleData.nonce,
+          )) !== transaction.nonceHash
+        ) {
+          throw new TaonSessionUtils.AppleAuthError(
+            'id_token_claims',
+            'invalid_nonce',
+          );
+        }
+      }
+    } catch (error) {
+      const failure =
+        error instanceof TaonSessionUtils.AppleAuthError ? error : undefined;
+
+      console.warn('[TaonSession] Apple sign-in failed', {
+        context: 'getAppleIdentity',
+        stage: failure?.stage ?? 'unknown',
+        reason: failure?.reason ?? 'unexpected_error',
+        httpStatus: failure?.httpStatus,
+      });
+
+      Taon.error({
+        status: getStatusCode(HttpStatusEnum.INVALID_CREDENTIALS),
+        context: 'getAppleIdentity',
+        details: 'Apple identity token verification failed.',
+        message: getStatusText(HttpStatusEnum.INVALID_CREDENTIALS),
+      });
+
+      return { error: true };
+    }
+
+    const identity =
+      await this.taonSessionUserIdentityRepository.findSocialIdentity(
+        TaonSessionIdentityProvider.APPLE,
+        appleData.sub,
+      );
+
+    if (!identity && !appleData.email) {
+      Taon.error({
+        status: getStatusCode(HttpStatusEnum.INVALID_CREDENTIALS),
+        context: 'getAppleIdentity',
+        details: 'Apple sign-in of a new identity requires an email address.',
+        message: t.gettext('Invalid Apple authentication.'),
+      });
+      return { error: true };
+    }
+    if (!identity && !appleData.emailVerified) {
+      Taon.error({
+        status: getStatusCode(HttpStatusEnum.INVALID_CREDENTIALS),
+        context: 'getAppleIdentity',
+        details: 'Apple sign-in of a new identity requires verified email.',
+        message: t.gettext('Invalid Apple authentication.'),
+      });
+      return { error: true };
+    }
+
+    return { identity, error: false, appleData };
+    //#endregion
+  }
+
+  private async exchangeAppleTokenOnly(
+    code: string,
+    transaction: TaonSessionAuthTransactionEntity,
+  ): Promise<string> {
+    //#region @backendFunc
+    const apple = this.taonSessionProvider.socialLogin.apple;
+    return TaonSessionUtils.exchangeAppleAuthorizationCode({
+      code,
+      clientId: transaction.clientId,
+      redirectUri: transaction.redirectUri,
+      teamId: apple.appleTeamId,
+      keyId: apple.appleKeyId,
+      privateKey: apple.applePrivateKey,
+    });
+    //#endregion
+  }
+
+  private async exchangeAndVerifyAppleCode(
+    code: string,
+    transaction: TaonSessionAuthTransactionEntity,
+  ): Promise<
+    Awaited<ReturnType<typeof TaonSessionUtils.verifyAppleIdentityToken>>
+  > {
+    //#region @backendFunc
+    const idToken = await this.exchangeAppleTokenOnly(code, transaction);
+    const verified = await TaonSessionUtils.verifyAppleIdentityToken(
+      idToken,
+      transaction.clientId,
+    );
+    if (
+      (await TaonSessionAuthTransactionRepository.hashValue(verified.nonce)) !==
+      transaction.nonceHash
+    ) {
+      throw new TaonSessionUtils.AppleAuthError(
+        'id_token_claims',
+        'invalid_nonce',
+      );
+    }
+    return verified;
+    //#endregion
+  }
+  //#endregion
+
   //#region connect identity
   @POST({
     middlewares: ({ parentMiddlewares }) => ({
@@ -231,9 +768,13 @@ export class TaonSessionController extends TaonBaseController {
       const userId = Number(req.userId);
       const provider = data.googleCode
         ? TaonSessionIdentityProvider.GOOGLE
-        : data.email && data.password
-          ? TaonSessionIdentityProvider.PASSWORD
-          : void 0;
+        : data.appleIdToken ||
+            data.appleAuthorizationCode ||
+            data.appleHandoffCode
+          ? TaonSessionIdentityProvider.APPLE
+          : data.email && data.password
+            ? TaonSessionIdentityProvider.PASSWORD
+            : void 0;
 
       switch (provider) {
         case TaonSessionIdentityProvider.PASSWORD: {
@@ -300,6 +841,50 @@ export class TaonSessionController extends TaonBaseController {
             googleData!.sub,
             googleData!.email,
             googleData!.emailVerified,
+          );
+
+          return true;
+        }
+
+        case TaonSessionIdentityProvider.APPLE: {
+          const { identity, error, appleData } = await this.getAppleIdentity(
+            {
+              appleIdToken: data.appleIdToken,
+              appleAuthorizationCode: data.appleAuthorizationCode,
+              appleState: data.appleState,
+              appleHandoffCode: data.appleHandoffCode,
+              applePlatform: data.applePlatform,
+            },
+            t,
+            req,
+            'connect',
+          );
+
+          if (error) {
+            return false;
+          }
+
+          if (identity) {
+            if (identity.userId === userId) {
+              return true;
+            }
+
+            Taon.error({
+              status: getStatusCode(HttpStatusEnum.CONFLICT),
+              message: t.gettext(
+                'This Apple account is already connected to another user.',
+              ),
+            });
+
+            return false;
+          }
+
+          await this.taonSessionUserIdentityRepository.createSocialIdentity(
+            userId,
+            TaonSessionIdentityProvider.APPLE,
+            appleData!.sub,
+            appleData!.email,
+            appleData!.emailVerified,
           );
 
           return true;
@@ -419,12 +1004,45 @@ export class TaonSessionController extends TaonBaseController {
     return async (req, res, { t }) => {
       let { email, password, googleCode } = data || {};
 
-      const isSocialLogin = !!googleCode;
+      const isAppleLogin =
+        !!data?.appleIdToken ||
+        !!data?.appleAuthorizationCode ||
+        !!data?.appleHandoffCode;
+      const isSocialLogin = !!googleCode || isAppleLogin;
 
       let user: TaonSessionUserEntity | null = null;
       let loginIdentity: TaonSessionUserIdentityEntity;
 
-      if (isSocialLogin) {
+      if (isAppleLogin) {
+        //#region apple login
+
+        let { identity, error, appleData } = await this.getAppleIdentity(
+          data,
+          t,
+          req,
+          'login',
+        );
+
+        if (error) {
+          return false;
+        }
+
+        if (!identity) {
+          identity =
+            await this.taonSessionUserIdentityRepository.resolveSocialIdentity(
+              TaonSessionIdentityProvider.APPLE,
+              appleData!.sub,
+              appleData!.email!,
+              appleData!.emailVerified,
+              !appleData!.isPrivateEmail,
+            );
+        }
+        loginIdentity = identity;
+        user = await this.taonSessionUserRepository.findOne({
+          where: { id: identity.userId },
+        });
+        //#endregion
+      } else if (isSocialLogin) {
         //#region google login
 
         let { identity, error, googleData } = await this.getGoogleIdentity(
@@ -680,8 +1298,8 @@ export class TaonSessionController extends TaonBaseController {
               ? this.taonSessionProvider.cookies.REFRESH_TOKEN_SECRET
               : this.taonSessionProvider.cookies.ACCESS_TOKEN_SECRET,
           );
-        } catch (error) {
-          console.error(error);
+        } catch {
+          console.warn('[TaonSession] Logout token validation failed');
           this.taonSessionKvRepository.clearAuthCookies(res!);
           Taon.error({
             status: getStatusCode(HttpStatusEnum.INVALID_TOKEN),
@@ -807,4 +1425,15 @@ export class TaonSessionController extends TaonBaseController {
   //   };
   //   await super._();
   // }
+}
+
+function optionalNumber(value: unknown): number | undefined {
+  if (typeof value === 'number' && Number.isFinite(value)) {
+    return value > 0 ? value : undefined;
+  }
+  if (typeof value === 'string' && value.trim()) {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : undefined;
+  }
+  return undefined;
 }

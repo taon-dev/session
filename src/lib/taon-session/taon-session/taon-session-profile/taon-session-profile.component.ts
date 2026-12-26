@@ -25,6 +25,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatTabsModule } from '@angular/material/tabs';
 import { RouterOutlet } from '@angular/router';
+import { Capacitor } from '@capacitor/core';
 import { Translation } from '@taon-dev/i18n/src';
 import {
   TaonConfirmDialogComponent,
@@ -41,12 +42,17 @@ import {
 import { TaonAuthContextEntity } from '../../../taon-auth-context/taon-auth-context.entity';
 // import { TaonProfilePictureComponent } from '../../../taon-session/taon-profile/taon-profile-picture/taon-profile-picture.component';
 import { TaonSessionApiService } from '../../../taon-session/taon-session.api.service';
+import {
+  getSocialAuthPlatform,
+  isAppleLoginAvailable,
+  isAppleLoginCancelled,
+  requestAppleAuthentication,
+} from '../../../taon-session/taon-session.apple-login';
 import { TaonSessionConfigService } from '../../../taon-session/taon-session.config.service';
 import { TaonSessionStateService } from '../../../taon-session/taon-session.state.service';
 import { TaonSessionUserApiService } from '../../../taon-session-user/taon-session-user-api.service';
 import { TaonSessionUserEntity } from '../../../taon-session-user/taon-session-user.entity';
 import { TaonSessionIdentityProvider } from '../../../taon-session-user/taon-session-user.models';
-import { Capacitor } from '@capacitor/core';
 
 //#endregion
 
@@ -161,7 +167,7 @@ export class TaonSessionProfileComponent implements OnInit {
   }
 
   get isVisibleApple(): boolean {
-    return this.config?.socialLogin?.apple?.enabled;
+    return isAppleLoginAvailable(this.config?.socialLogin?.apple);
   }
 
   get isVisibleMicrosoft(): boolean {
@@ -444,7 +450,7 @@ export class TaonSessionProfileComponent implements OnInit {
 
       callback: async (response: GoogleCodeResponse) => {
         if (response.error) {
-          console.error('[google-login]', response);
+          console.warn('[google-login] Authentication failed');
           return;
         }
 
@@ -455,8 +461,8 @@ export class TaonSessionProfileComponent implements OnInit {
         await this.connectGoogleIdenitty(response.code);
       },
 
-      error_callback: (error: any) => {
-        console.error('[google-login-popup]', error);
+      error_callback: () => {
+        console.warn('[google-login-popup] Authentication failed');
       },
     });
   }
@@ -476,9 +482,41 @@ export class TaonSessionProfileComponent implements OnInit {
   //#endregion
 
   //#region connect apple
-  connectApple(): void {
-    // TODO replace with proper Apple authorization flow
-    console.log('Connect Apple');
+  private appleConnectInProgress = false;
+
+  async connectApple(): Promise<void> {
+    if (this.appleConnectInProgress) {
+      return;
+    }
+
+    this.appleConnectInProgress = true;
+
+    try {
+      const platform = getSocialAuthPlatform();
+      const transaction = await firstValueFrom(
+        this.taonSessionApiService.createAppleConnectTransaction(platform),
+      );
+      const authentication = await requestAppleAuthentication(
+        this.config.socialLogin.apple,
+        transaction,
+      );
+
+      const connected = await firstValueFrom(
+        this.taonSessionApiService.connectIdentity(authentication),
+      );
+
+      if (connected) {
+        this.taonSessionStateService.refresh();
+      }
+    } catch (error) {
+      if (!isAppleLoginCancelled(error)) {
+        this.passwordError.set(
+          this.t.gettext('Unable to connect Apple sign-in.'),
+        );
+      }
+    } finally {
+      this.appleConnectInProgress = false;
+    }
   }
   //#endregion
 

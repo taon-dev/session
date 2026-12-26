@@ -18,6 +18,19 @@ export class TaonSessionProviderOverride extends TaonSessionProvider {
     this.socialLogin.google.googleClientId =
       await ENV_ANGULAR_NODE_APP.config.GOOGLE_LOGIN_CLIENT_ID;
 
+    const appleClientId =
+      await ENV_ANGULAR_NODE_APP.config.APPLE_LOGIN_CLIENT_ID;
+    const appleClientIdCapacitoriOS =
+      await ENV_ANGULAR_NODE_APP.config.APPLE_LOGIN_CLIENT_ID_CAPACITOR_IOS;
+    this.socialLogin.apple.appleClientId = appleClientId;
+    this.socialLogin.apple.appleClientIdCapacitoriOS =
+      appleClientIdCapacitoriOS;
+    this.socialLogin.apple.appleRedirectUri =
+      await ENV_ANGULAR_NODE_APP.config.APPLE_LOGIN_REDIRECT_URI;
+    this.socialLogin.apple.enabled = !!(
+      appleClientId || appleClientIdCapacitoriOS
+    );
+
     this.login.defaultEmail = DEFAULT_EMAIL;
     // TODO @REMOVE_THIS this is waiting for emails implementation
     this.linkSocialAccountEmail = true;

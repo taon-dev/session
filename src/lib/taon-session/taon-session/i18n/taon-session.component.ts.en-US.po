@@ -4,10 +4,10 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: src/lib/taon-session/taon-session/taon-session.component.ts:441
+#: src/lib/taon-session/taon-session/taon-session.component.ts:507
 msgid "Please enter a valid email address"
 msgstr ""
 
-#: src/lib/taon-session/taon-session/taon-session.component.ts:445
+#: src/lib/taon-session/taon-session/taon-session.component.ts:511
 msgid "Email is required"
 msgstr ""
