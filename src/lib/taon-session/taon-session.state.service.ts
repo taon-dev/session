@@ -3,6 +3,7 @@
 import { computed, inject, Injectable } from '@angular/core';
 import { signal } from '@angular/core';
 import { toObservable } from '@angular/core/rxjs-interop';
+import { Capacitor } from '@capacitor/core';
 import { Level, Log } from 'ng2-logger/src';
 import { HttpResponseError, RestErrorResponseWrapper } from 'ng2-rest/src';
 import {
@@ -34,7 +35,6 @@ import {
   TaonLoginErrors,
   TaonSessionState,
 } from './taon-session.models';
-import { Capacitor } from '@capacitor/core';
 
 //#endregion
 
@@ -282,7 +282,14 @@ class TaonSessionStateInstance {
     }
 
     const googleCodeField = form.controls.googleCode;
-    const isSocialLogin = googleCodeField.value!;
+    const appleIdTokenField = form.controls.appleIdToken;
+    const appleCodeField = form.controls.appleAuthorizationCode;
+    const appleHandoffField = form.controls.appleHandoffCode;
+    const isAppleLogin =
+      !!appleIdTokenField.value ||
+      !!appleCodeField.value ||
+      !!appleHandoffField.value;
+    const isSocialLogin = !!googleCodeField.value || isAppleLogin;
 
     //#region login action
 
@@ -299,7 +306,10 @@ class TaonSessionStateInstance {
         if (isSocialLogin) {
           this.state.set(TaonSessionState.LOGIN_OR_REGISTER);
 
-          googleCodeField.setErrors({
+          (appleIdTokenField.value
+            ? appleIdTokenField
+            : googleCodeField
+          ).setErrors({
             [TaonLoginErrors.INVALID_SOCIAL_LOGIN]: true,
           });
         } else {
@@ -320,12 +330,21 @@ class TaonSessionStateInstance {
           password: passwordField.value!,
           googleCode: googleCodeField.value!,
           googlePlatform: Capacitor.getPlatform() as 'web' | 'android' | 'ios',
+          appleIdToken: appleIdTokenField.value!,
+          appleAuthorizationCode: appleCodeField.value!,
+          appleState: form.controls.appleState.value!,
+          appleHandoffCode: appleHandoffField.value!,
+          applePlatform: Capacitor.getPlatform() as 'web' | 'android' | 'ios',
         })
         .pipe(
           take(1),
 
           tap(okLogin => {
             googleCodeField.reset();
+            appleIdTokenField.reset();
+            appleCodeField.reset();
+            form.controls.appleState.reset();
+            appleHandoffField.reset();
 
             if (okLogin) {
               this.state.set(TaonSessionState.LOGIN_SUCCESS);

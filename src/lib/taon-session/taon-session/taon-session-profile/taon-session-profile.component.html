@@ -45,15 +45,23 @@
             </mat-button-toggle>
           }
 
+          @if (isVisibleApple) {
+            @if (canConnectApple$ | async) {
+              <mat-button-toggle (click)="connectApple()">
+                <mat-icon>apple</mat-icon>
+                Apple
+              </mat-button-toggle>
+            } @else {
+              <mat-button-toggle
+                (click)="disconnect(TaonSessionIdentityProvider.APPLE)">
+                <mat-icon>close</mat-icon>
+                {{ t.gettext('Disconnect Apple') }}
+              </mat-button-toggle>
+            }
+          }
+
           <!-- TODO -->
           <!-- <mat-button-toggle
-          [disabled]="true"
-          (click)="connectApple()">
-          <mat-icon>apple</mat-icon>
-          Apple
-        </mat-button-toggle>
-
-        <mat-button-toggle
           [disabled]="true"
           (click)="connectMicrosoft()">
           <mat-icon>window</mat-icon>

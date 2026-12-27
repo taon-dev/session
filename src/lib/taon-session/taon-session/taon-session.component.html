@@ -148,6 +148,27 @@
           </mat-error>
         }
 
+        <!-- isMoreThanOneSocialMediaEnable : {{ isMoreThanOneSocialMediaEnable }} -->
+        @if (isMoreThanOneSocialMediaEnable) {
+          <div class="w-full pt-2"></div>
+        }
+
+        <!-- APPLE BUTTON -->
+        @if (isAppleLoginAvailable) {
+          <apple-login-register-button
+            [disabled]="appleLoginInProgress"
+            (appleSignIn)="loginWithApple()"></apple-login-register-button>
+
+          <mat-error
+            *ngIf="
+              form
+                .get('appleIdToken')
+                ?.hasError(TaonLoginErrors.INVALID_SOCIAL_LOGIN)
+            ">
+            {{ TaonErorsMap.get(TaonLoginErrors.INVALID_SOCIAL_LOGIN)() }}
+          </mat-error>
+        }
+
         <!-- <div
           *ngIf="googleClientId"
           #googleBtn

@@ -10,7 +10,11 @@ import { TaonSessionUserEntity } from '../taon-session-user/taon-session-user.en
 import { TaonSessionIdentityProvider } from '../taon-session-user/taon-session-user.models';
 
 import { TaonSessionController } from './taon-session.controller';
-import { TaonLoginData } from './taon-session.models';
+import {
+  AppleAuthTransactionResponse,
+  SocialAuthPlatform,
+  TaonLoginData,
+} from './taon-session.models';
 //#endregion
 
 @Injectable()
@@ -30,6 +34,20 @@ export class TaonSessionApiService extends TaonBaseAngularService {
   connectPassword(email: string, password: string): Observable<boolean> {
     return this.taonSessionController.connectIdentity({ email, password })
       .request!().observable.pipe(map(resp => !!resp.body.booleanValue));
+  }
+
+  createAppleLoginTransaction(
+    platform: SocialAuthPlatform,
+  ): Observable<AppleAuthTransactionResponse> {
+    return this.taonSessionController.createAppleLoginTransaction(platform)
+      .request!().observable.pipe(map(resp => resp.body.json));
+  }
+
+  createAppleConnectTransaction(
+    platform: SocialAuthPlatform,
+  ): Observable<AppleAuthTransactionResponse> {
+    return this.taonSessionController.createAppleConnectTransaction(platform)
+      .request!().observable.pipe(map(resp => resp.body.json));
   }
 
   //#region login

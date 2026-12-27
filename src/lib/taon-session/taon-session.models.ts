@@ -9,13 +9,48 @@ export interface TaonSessionAndSessionButtonCommon {
   activeSessionInstanceId: string;
 }
 
-export type GoogleAuthPlatform = 'web' | 'android' | 'ios';
+export type SocialAuthPlatform = 'web' | 'android' | 'ios';
+
+/** @deprecated Use SocialAuthPlatform. */
+export type GoogleAuthPlatform = SocialAuthPlatform;
+
+export type SocialAuthStage =
+  | 'configuration'
+  | 'token_exchange'
+  | 'token_response'
+  | 'id_token_header'
+  | 'signing_keys'
+  | 'id_token_signature'
+  | 'id_token_claims'
+  | 'identity_claims';
+
+export type AppleAuthOperation = 'login' | 'connect';
+
+export interface AppleAuthTransactionResponse {
+  nonce: string;
+  state: string;
+  clientId: string;
+  redirectUri?: string;
+  authorizationUrl?: string;
+  appReturnUri?: string;
+}
 
 export interface TaonLoginData {
   email?: string;
   password?: string;
   googleCode?: string;
-  googlePlatform?: GoogleAuthPlatform;
+  googlePlatform?: SocialAuthPlatform;
+  appleIdToken?: string;
+  appleAuthorizationCode?: string;
+  appleState?: string;
+  appleHandoffCode?: string;
+  applePlatform?: SocialAuthPlatform;
+}
+
+export interface AppleAuthorizationCallback {
+  code?: string;
+  state?: string;
+  error?: string;
 }
 
 export interface GoogleCodeResponse {

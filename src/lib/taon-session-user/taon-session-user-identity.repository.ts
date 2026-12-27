@@ -10,6 +10,7 @@ import type { EntityManager } from 'taon-typeorm/src';
 import { UtilsPasswords } from 'tnp-helpers/src';
 
 import { TaonSessionProvider } from '../taon-session/taon-session.provider';
+import { TaonSessionUtils } from '../taon-session/taon-session.utils';
 
 import { TaonSessionUserIdentityEntity } from './taon-session-user-identity.entity';
 import { TaonSessionUserEntity } from './taon-session-user.entity';
@@ -52,6 +53,9 @@ export class TaonSessionUserIdentityRepository extends TaonBaseRepository<TaonSe
   ): Promise<number | undefined> {
     //#region @websqlFunc
     const normalizedEmail = this.normalizeEmail(email);
+    if (TaonSessionUtils.isApplePrivateRelayEmail(normalizedEmail)) {
+      return undefined;
+    }
     const identities = await manager
       .getRepository<TaonSessionUserIdentityEntity>(
         TaonSessionUserIdentityEntity,
@@ -62,6 +66,7 @@ export class TaonSessionUserIdentityRepository extends TaonBaseRepository<TaonSe
           {
             provider: TaonSessionIdentityProvider.PASSWORD,
             providerUserId: normalizedEmail,
+            isEmailVerified: true,
           },
           { email: normalizedEmail, isEmailVerified: true },
         ],
@@ -84,6 +89,7 @@ export class TaonSessionUserIdentityRepository extends TaonBaseRepository<TaonSe
     providerUserId: string,
     email: string,
     isEmailVerified: boolean,
+    allowEmailLinking = true,
   ): Promise<TaonSessionUserIdentityEntity> {
     //#region @websqlFunc
     return this.connection.transaction('SERIALIZABLE', async manager => {
@@ -108,6 +114,7 @@ export class TaonSessionUserIdentityRepository extends TaonBaseRepository<TaonSe
       }
       const userId =
         this.sessionProvider.linkSocialAccountEmail === true &&
+        allowEmailLinking &&
         isEmailVerified === true
           ? await this.findUserIdByEmail(email, manager)
           : undefined;
