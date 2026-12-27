@@ -6,8 +6,8 @@ msgstr ""
 
 #: src/lib/taon-session/taon-session.controller.ts:134
 #: src/lib/taon-session/taon-session.controller.ts:155
-#: src/lib/taon-session/taon-session.controller.ts:798
-#: src/lib/taon-session/taon-session.controller.ts:1090
+#: src/lib/taon-session/taon-session.controller.ts:854
+#: src/lib/taon-session/taon-session.controller.ts:1146
 msgid "Login by email is disabled."
 msgstr "Login by email is disabled."
 
@@ -15,43 +15,43 @@ msgstr "Login by email is disabled."
 msgid "Invalid Google authentication."
 msgstr "Invalid Google authentication."
 
-#: src/lib/taon-session/taon-session.controller.ts:710
-#: src/lib/taon-session/taon-session.controller.ts:719
+#: src/lib/taon-session/taon-session.controller.ts:766
+#: src/lib/taon-session/taon-session.controller.ts:775
 msgid "Invalid Apple authentication."
 msgstr "Invalid Apple authentication."
 
-#: src/lib/taon-session/taon-session.controller.ts:809
+#: src/lib/taon-session/taon-session.controller.ts:865
 msgid "Password must contain between 8 and 128 characters."
 msgstr "Password must contain between 8 and 128 characters."
 
-#: src/lib/taon-session/taon-session.controller.ts:843
+#: src/lib/taon-session/taon-session.controller.ts:899
 msgid "This Google account is already connected to another user."
 msgstr "This Google account is already connected to another user."
 
-#: src/lib/taon-session/taon-session.controller.ts:887
+#: src/lib/taon-session/taon-session.controller.ts:943
 msgid "This Apple account is already connected to another user."
 msgstr "This Apple account is already connected to another user."
 
-#: src/lib/taon-session/taon-session.controller.ts:909
+#: src/lib/taon-session/taon-session.controller.ts:965
 msgid "Unsupported identity provider."
 msgstr "Unsupported identity provider."
 
-#: src/lib/taon-session/taon-session.controller.ts:984
+#: src/lib/taon-session/taon-session.controller.ts:1040
 msgid "Identity not found."
 msgstr "Identity not found."
 
-#: src/lib/taon-session/taon-session.controller.ts:999
+#: src/lib/taon-session/taon-session.controller.ts:1055
 msgid "You cannot disconnect your only sign-in method."
 msgstr "You cannot disconnect your only sign-in method."
 
-#: src/lib/taon-session/taon-session.controller.ts:1148
+#: src/lib/taon-session/taon-session.controller.ts:1204
 msgid "User is not active"
 msgstr "User is not active"
 
-#: src/lib/taon-session/taon-session.controller.ts:1165
+#: src/lib/taon-session/taon-session.controller.ts:1221
 msgid "Your account is blocked for [[ days ]] days. Please contact [[ administratorEmail ]] to unblock your account."
 msgstr ""
 
-#: src/lib/taon-session/taon-session.controller.ts:1182
+#: src/lib/taon-session/taon-session.controller.ts:1238
 msgid "You are inactive. Please contact [[ administratorEmail ]] to unblock your account."
 msgstr ""

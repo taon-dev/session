@@ -119,7 +119,8 @@ async function requestWebAppleAuthorization(
     throw new Error('Apple web sign-in is not configured.');
   }
   await loadAppleWebSdk();
-  window.AppleID!.auth.init({
+  // @ts-ignore
+  globalThis.AppleID!.auth.init({
     clientId: apple.appleLoginServiceId,
     scope: 'email',
     redirectURI: apple.appleRedirectUri,
@@ -127,7 +128,8 @@ async function requestWebAppleAuthorization(
     nonce: transaction.nonce,
     usePopup: true,
   });
-  const result = await window.AppleID!.auth.signIn();
+  // @ts-ignore
+  const result = await globalThis.AppleID!.auth.signIn();
   const authorization = result.authorization;
   if (!authorization?.code || authorization.state !== transaction.state) {
     throw new Error('Apple web authorization response was invalid.');
@@ -141,7 +143,8 @@ async function requestWebAppleAuthorization(
 }
 
 function loadAppleWebSdk(): Promise<void> {
-  if (window.AppleID) {
+  // @ts-ignore
+  if (globalThis.AppleID) {
     return Promise.resolve();
   }
   appleWebSdk ??= new Promise<void>((resolve, reject) => {
