@@ -4,58 +4,67 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: src/lib/taon-session/taon-session/taon-session-profile/taon-session-profile.component.ts:105
+#: src/lib/taon-session/taon-session/taon-session-profile/taon-session-profile.component.ts:116
 msgid "Change Username"
 msgstr "Zmień nazwę użytkownika"
 
-#: src/lib/taon-session/taon-session/taon-session-profile/taon-session-profile.component.ts:275
+#: src/lib/taon-session/taon-session/taon-session-profile/taon-session-profile.component.ts:331
+#: src/lib/taon-session/taon-session/taon-session-profile/taon-session-profile.component.ts:346
+msgid "Unable to delete your account."
+msgstr "Nie można usunąć konta."
+
+#: src/lib/taon-session/taon-session/taon-session-profile/taon-session-profile.component.ts:336
+msgid "Your account has been permanently deleted."
+msgstr "Twoje konto zostało trwale usunięte."
+
+#: src/lib/taon-session/taon-session/taon-session-profile/taon-session-profile.component.ts:360
 msgid "Are you sure? "
 msgstr "Na pewno? "
 
-#: src/lib/taon-session/taon-session/taon-session-profile/taon-session-profile.component.ts:276
+#: src/lib/taon-session/taon-session/taon-session-profile/taon-session-profile.component.ts:361
 msgid "Disconnecting provider [[ provider ]]."
 msgstr "Odłączanie dostawcy [[ provider ]]."
 
-#: src/lib/taon-session/taon-session/taon-session-profile/taon-session-profile.component.ts:279
+#: src/lib/taon-session/taon-session/taon-session-profile/taon-session-profile.component.ts:364
 msgid "OK"
 msgstr "OK"
 
-#: src/lib/taon-session/taon-session/taon-session-profile/taon-session-profile.component.ts:280
+#: src/lib/taon-session/taon-session/taon-session-profile/taon-session-profile.component.ts:365
 msgid "Cancel"
 msgstr "Anuluj"
 
-#: src/lib/taon-session/taon-session/taon-session-profile/taon-session-profile.component.ts:305
+#: src/lib/taon-session/taon-session/taon-session-profile/taon-session-profile.component.ts:390
 msgid "Connect a sign-in method with a verified email first."
 msgstr "Najpierw połącz metodę logowania ze zweryfikowanym adresem e-mail."
 
-#: src/lib/taon-session/taon-session/taon-session-profile/taon-session-profile.component.ts:329
+#: src/lib/taon-session/taon-session/taon-session-profile/taon-session-profile.component.ts:414
 msgid "Passwords do not match each other"
 msgstr "Hasła nie są zgodne."
 
-#: src/lib/taon-session/taon-session/taon-session-profile/taon-session-profile.component.ts:340
+#: src/lib/taon-session/taon-session/taon-session-profile/taon-session-profile.component.ts:425
 msgid "Unable to connect email/password."
 msgstr "Nie można połączyć logowania przez e-mail i hasło."
 
-#: src/lib/taon-session/taon-session/taon-session-profile/taon-session-profile.component.ts:350
+#: src/lib/taon-session/taon-session/taon-session-profile/taon-session-profile.component.ts:435
 msgid "Unable to connect email/password. The email may already belong to another account."
 msgstr "Nie można połączyć logowania przez e-mail i hasło. Ten adres e-mail może już należeć do innego konta."
 
-#: src/lib/taon-session/taon-session/taon-session-profile/taon-session-profile.component.ts:383
+#: src/lib/taon-session/taon-session/taon-session-profile/taon-session-profile.component.ts:468
 msgid "Unable to update profile."
 msgstr ""
 
-#: src/lib/taon-session/taon-session/taon-session-profile/taon-session-profile.component.ts:406
+#: src/lib/taon-session/taon-session/taon-session-profile/taon-session-profile.component.ts:491
 msgid "This username is already taken."
 msgstr "Ta nazwa użytkownika jest już zajęta."
 
-#: src/lib/taon-session/taon-session/taon-session-profile/taon-session-profile.component.ts:414
+#: src/lib/taon-session/taon-session/taon-session-profile/taon-session-profile.component.ts:499
 msgid "Unable to update username."
 msgstr "Nie można zaktualizować nazwy użytkownika."
 
-#: src/lib/taon-session/taon-session/taon-session-profile/taon-session-profile.component.ts:423
+#: src/lib/taon-session/taon-session/taon-session-profile/taon-session-profile.component.ts:508
 msgid "Unable to update username. It may already be taken."
 msgstr "Nie można zaktualizować nazwy użytkownika. Być może jest już zajęta."
 
-#: src/lib/taon-session/taon-session/taon-session-profile/taon-session-profile.component.ts:513
+#: src/lib/taon-session/taon-session/taon-session-profile/taon-session-profile.component.ts:598
 msgid "Unable to connect Apple sign-in."
 msgstr ""

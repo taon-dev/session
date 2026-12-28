@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import type { EntityManager } from 'taon-typeorm/src';
 import {
   TAON_LOCAL_DEV_STRING,
   TaonBaseClass,
@@ -6,6 +7,8 @@ import {
   TaonProvider,
 } from 'taon/src';
 import { CoreModels, GlobalStorage, UtilsOs, _ } from 'tnp-core/src';
+
+import type { TaonSessionUserEntity } from '../taon-session-user/taon-session-user.entity';
 
 import { TaonSessionController } from './taon-session.controller';
 
@@ -474,6 +477,17 @@ export class TaonSessionProvider extends TaonBaseProvider {
   login = new TaonSessionLoginConfig();
 
   socialLogin = new TaonSessionSocialLoginConfig();
+
+  //#region @websql
+  async onDeleteAccount(
+    user: TaonSessionUserEntity,
+    manager: EntityManager,
+  ): Promise<void> {
+    void user;
+    void manager;
+    return;
+  }
+  //#endregion
 
   // passwordRequirements = new TaonSessionPasswordRequirementsConfig();
 

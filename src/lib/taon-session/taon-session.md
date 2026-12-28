@@ -40,8 +40,35 @@ evidence.
 
 Access tokens and refresh-token records reference the Session. Authenticated
 requests update activity, refresh extends expiry, and logout revokes the
-Session. Refresh cookies use `/` so logout receives them. Older tokens without
-a session reference remain supported until expiry.
+Session. Auth cookies use the Taon API context path. Older tokens without a
+session reference remain supported until expiry.
+
+## Account deletion
+
+Authenticated users can permanently delete their own account through the
+profile. The endpoint requires the active session to have been created within
+the preceding five minutes; token refresh does not reset this window, so the
+user must sign in again when it has elapsed.
+
+Account deletion removes user identities, sessions, authentication
+transactions, notification recipients, role/group memberships, related audit
+events, refresh-token KV entries, and the User row. Database changes and the
+application hook run in one Taon transaction. The hook runs before the User is
+removed and receives the transaction-scoped EntityManager:
+
+```ts
+async onDeleteAccount(
+  user: TaonSessionUserEntity,
+  manager: EntityManager,
+): Promise<void> {
+  // Delete application-owned database records through manager.
+}
+```
+
+The default hook is empty. Application implementations should be safe to retry
+and should use the supplied manager for transactional database cleanup. Taon
+does not delete profile-picture files or revoke provider-side authorizations;
+social identities and their local authentication data are removed.
 
 ## Backoffice
 

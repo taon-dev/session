@@ -6,6 +6,7 @@ import {
   TaonController,
   TaonBaseCrudController,
   Query,
+  DELETE,
   GET,
   TaonBaseController,
   Body,
@@ -48,7 +49,10 @@ import {
   TaonLoginErrors,
 } from './taon-session.models';
 import { TaonSessionProvider } from './taon-session.provider';
-import { TaonSessionRepository } from './taon-session.repository';
+import {
+  isRecentAuthentication,
+  TaonSessionRepository,
+} from './taon-session.repository';
 import { TaonSessionUtils } from './taon-session.utils';
 
 //#endregion
@@ -74,6 +78,7 @@ const t = Translation.for(Taon.__FILE_RELATIVE_PATH, Taon.LANG_IMPORT_MAP);
     'disconnectIdentity',
     'usernameAvailable',
     'changeUsername',
+    'deleteAccount',
     //#endregion
   ],
 })
@@ -1407,6 +1412,51 @@ export class TaonSessionController extends TaonBaseController<TaonSessionControl
         }
       }
 
+      this.taonSessionKvRepository.clearAuthCookies(res!);
+      return true;
+    };
+    //#endregion
+  }
+  //#endregion
+
+  //#region delete account
+  @DELETE({
+    middlewares: ({ parentMiddlewares }) => ({
+      TaonSessionMiddleware,
+      ...parentMiddlewares,
+    }),
+  })
+  deleteAccount(): Taon.Response<boolean> {
+    //#region @websqlFunc
+    return async (req, res, { t }) => {
+      if (
+        typeof req.userId !== 'number' ||
+        !Number.isSafeInteger(req.userId) ||
+        typeof req.sessionId !== 'number' ||
+        !Number.isSafeInteger(req.sessionId)
+      ) {
+        Taon.error({
+          status: getStatusCode(HttpStatusEnum.INVALID_TOKEN),
+          code: HttpStatusEnum.INVALID_TOKEN,
+          message: getStatusText(HttpStatusEnum.INVALID_TOKEN),
+        });
+        return false;
+      }
+
+      const currentSession =
+        await this.taonSessionRepository.requireActiveSession(
+          req.sessionId,
+          req.userId,
+        );
+      if (!isRecentAuthentication(currentSession.createdAt)) {
+        Taon.error({
+          status: getStatusCode(HttpStatusEnum.FORBIDDEN),
+          message: t.gettext(
+            'Please sign in again before deleting your account.',
+          ),
+        });
+      }
+      await this.taonSessionUserRepository.deleteAccount(req.userId);
       this.taonSessionKvRepository.clearAuthCookies(res!);
       return true;
     };

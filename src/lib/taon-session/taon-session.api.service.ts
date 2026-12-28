@@ -77,6 +77,11 @@ export class TaonSessionApiService extends TaonBaseAngularService {
   }
   //#endregion
 
+  deleteAccount(): Observable<boolean> {
+    return this.taonSessionController.deleteAccount()
+      .request!().observable.pipe(map(resp => !!resp.body.booleanValue));
+  }
+
   //#region connect idenitty
   connectIdentity(data: TaonLoginData): Observable<boolean> {
     return this.taonSessionController.connectIdentity(data)

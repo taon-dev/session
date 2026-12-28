@@ -9,6 +9,8 @@ import {
   Input,
   Output,
   signal,
+  TemplateRef,
+  ViewChild,
 } from '@angular/core';
 import {
   FormControl,
@@ -18,11 +20,17 @@ import {
 } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
-import { MatDialog } from '@angular/material/dialog';
+import {
+  MatDialog,
+  MatDialogModule,
+  MatDialogRef,
+} from '@angular/material/dialog';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTabsModule } from '@angular/material/tabs';
 import { RouterOutlet } from '@angular/router';
 import { Capacitor } from '@capacitor/core';
@@ -76,10 +84,13 @@ const t = Translation.for(Taon.__FILE_RELATIVE_PATH, Taon.LANG_IMPORT_MAP);
     MatButtonModule,
     MatButtonToggleModule,
     MatTabsModule,
+    MatDialogModule,
     MatIconModule,
     MatDividerModule,
     MatInputModule,
     MatFormFieldModule,
+    MatProgressSpinnerModule,
+    MatSnackBarModule,
     ReactiveFormsModule,
     TaonHorizontalWheelScrollDirective,
     // TaonProfilePictureComponent,
@@ -160,6 +171,14 @@ export class TaonSessionProfileComponent implements OnInit {
   readonly savingPassword = signal(false);
 
   readonly passwordError = signal('');
+
+  readonly deleteAccountConfirmation = new FormControl('', {
+    nonNullable: true,
+  });
+
+  readonly deletingAccount = signal(false);
+
+  readonly deleteAccountError = signal('');
 
   get isVisibleGoogle(): boolean {
     return this.config?.socialLogin?.google?.enabled;
@@ -259,11 +278,77 @@ export class TaonSessionProfileComponent implements OnInit {
   @Output()
   readonly logout = new EventEmitter<void>();
 
+  @Output()
+  readonly accountDeleted = new EventEmitter<void>();
+
   readonly dialog = inject(MatDialog);
+
+  protected readonly snackBar = inject(MatSnackBar);
+
+  @ViewChild('accountDeletionDialog')
+  private accountDeletionDialog!: TemplateRef<unknown>;
+
+  private accountDeletionDialogRef?: MatDialogRef<unknown>;
   //#endregion
 
   onLogout(): void {
     this.logout.next();
+  }
+
+  openAccountDeletionDialog(): void {
+    this.deleteAccountConfirmation.reset('');
+    this.deleteAccountError.set('');
+    this.accountDeletionDialogRef = this.dialog.open(
+      this.accountDeletionDialog,
+      {
+        width: '480px',
+        maxWidth: '95vw',
+        disableClose: true,
+      },
+    );
+  }
+
+  cancelAccountDeletion(): void {
+    this.accountDeletionDialogRef?.close();
+    this.accountDeletionDialogRef = undefined;
+  }
+
+  async confirmAccountDeletion(): Promise<void> {
+    if (
+      this.deleteAccountConfirmation.value !== 'DELETE' ||
+      this.deletingAccount()
+    ) {
+      return;
+    }
+
+    this.deletingAccount.set(true);
+    this.deleteAccountError.set('');
+    try {
+      const deleted = await firstValueFrom(
+        this.taonSessionApiService.deleteAccount(),
+      );
+      if (!deleted) {
+        throw new Error(this.t.gettext('Unable to delete your account.'));
+      }
+
+      this.taonSessionStateService.accountDeleted();
+      this.snackBar.open(
+        this.t.gettext('Your account has been permanently deleted.'),
+        '',
+        { duration: 5000 },
+      );
+      this.accountDeletionDialogRef?.close();
+      this.accountDeletionDialogRef = undefined;
+      this.accountDeleted.emit();
+    } catch (error) {
+      const message =
+        getBackendErrorMessage(error) ||
+        this.t.gettext('Unable to delete your account.');
+      this.deleteAccountError.set(message);
+      this.snackBar.open(message, '', { duration: 5000 });
+    } finally {
+      this.deletingAccount.set(false);
+    }
   }
 
   //#region disconnect
@@ -532,4 +617,19 @@ export class TaonSessionProfileComponent implements OnInit {
     console.log('Connect Facebook');
   }
   //#endregion
+}
+
+function getBackendErrorMessage(error: unknown): string | undefined {
+  if (typeof error !== 'object' || error === null || !('body' in error)) {
+    return undefined;
+  }
+  const body = error.body;
+  if (typeof body !== 'object' || body === null || !('json' in body)) {
+    return undefined;
+  }
+  const json = body.json;
+  if (typeof json !== 'object' || json === null || !('message' in json)) {
+    return undefined;
+  }
+  return typeof json.message === 'string' ? json.message : undefined;
 }

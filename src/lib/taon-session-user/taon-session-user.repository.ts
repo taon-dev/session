@@ -9,6 +9,15 @@ import {
 } from 'taon/src';
 import { QueryFailedError } from 'taon-typeorm/src';
 
+import { TaonAuditEventsEntity } from '../taon-audit-events/taon-audit-events.entity';
+import { TaonNotificationRecipientEntity } from '../taon-notification/taon-notification-recipient.entity';
+import { TaonSessionAuthTransactionEntity } from '../taon-session/taon-session-auth-transaction.entity';
+import { TaonSessionEntity } from '../taon-session/taon-session.entity';
+import { TaonSessionKvRepository } from '../taon-session/taon-session.kv.repository';
+import { TaonSessionProvider } from '../taon-session/taon-session.provider';
+import { TaonSessionUserGroupEntity } from './taon-session-user-group.entity';
+import { TaonSessionUserIdentityEntity } from './taon-session-user-identity.entity';
+import { TaonSessionUserRoleEntity } from './taon-session-user-role.entity';
 import { TaonSessionUserEntity } from './taon-session-user.entity';
 //#endregion
 
@@ -20,6 +29,10 @@ const t = Translation.for(Taon.__FILE_RELATIVE_PATH, Taon.LANG_IMPORT_MAP);
 export class TaonSessionUserRepository extends TaonBaseRepository<TaonSessionUserEntity> {
   entityClassResolveFn: () => typeof TaonSessionUserEntity = () =>
     TaonSessionUserEntity;
+
+  protected readonly sessionProvider = this.inject(TaonSessionProvider);
+
+  protected readonly sessionKvRepository = this.inject(TaonSessionKvRepository);
 
   async createUser(): Promise<TaonSessionUserEntity> {
     //#region @websqlFunc
@@ -119,6 +132,77 @@ export class TaonSessionUserRepository extends TaonBaseRepository<TaonSessionUse
     }
 
     return user;
+    //#endregion
+  }
+
+  async deleteAccount(userId: number): Promise<void> {
+    //#region @websqlFunc
+    await this.sessionKvRepository.deleteUserRefreshTokens(userId);
+
+    await this.connection.transaction('SERIALIZABLE', async manager => {
+      const users = manager.getRepository<TaonSessionUserEntity>(
+        TaonSessionUserEntity,
+      );
+      const user = await users.findOne({
+        where: { id: userId },
+        relations: { identities: true },
+      });
+      if (!user) {
+        Taon.error({
+          status: getStatusCode(HttpStatusEnum.NOT_FOUND),
+          message: t.gettext('User not found.'),
+        });
+        return;
+      }
+
+      const sessions =
+        manager.getRepository<TaonSessionEntity>(TaonSessionEntity);
+      const userSessions = await sessions.find({
+        select: { id: true },
+        where: { userId },
+      });
+
+      await this.sessionProvider.onDeleteAccount(user, manager);
+
+      const authTransactions =
+        manager.getRepository<TaonSessionAuthTransactionEntity>(
+          TaonSessionAuthTransactionEntity,
+        );
+      await authTransactions.delete({ userId });
+
+      const auditEvents = manager.getRepository<TaonAuditEventsEntity>(
+        TaonAuditEventsEntity,
+      );
+      await auditEvents.delete({ actorUserId: userId });
+      await auditEvents.delete({
+        targetType: 'TaonSessionUserEntity',
+        targetId: String(userId),
+      });
+
+      for (const session of userSessions) {
+        await authTransactions.delete({ sessionId: session.id });
+        await auditEvents.delete({ sessionId: session.id });
+      }
+
+      await manager
+        .getRepository<TaonNotificationRecipientEntity>(
+          TaonNotificationRecipientEntity,
+        )
+        .delete({ userId });
+      await manager
+        .getRepository<TaonSessionUserGroupEntity>(TaonSessionUserGroupEntity)
+        .delete({ userId });
+      await manager
+        .getRepository<TaonSessionUserRoleEntity>(TaonSessionUserRoleEntity)
+        .delete({ userId });
+      await manager
+        .getRepository<TaonSessionUserIdentityEntity>(
+          TaonSessionUserIdentityEntity,
+        )
+        .delete({ userId });
+      await sessions.delete({ userId });
+      await users.delete({ id: userId });
+    });
     //#endregion
   }
 }

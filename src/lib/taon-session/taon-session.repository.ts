@@ -13,6 +13,8 @@ import {
 import { Raw } from 'taon-typeorm/src';
 import { UtilsJwt } from 'tnp-core/src';
 
+import { TaonSessionUserEntity } from '../taon-session-user/taon-session-user.entity';
+
 import { TaonSessionEntity } from './taon-session.entity';
 import { TaonSessionKvRepository } from './taon-session.kv.repository';
 import { TaonSessionProvider } from './taon-session.provider';
@@ -54,7 +56,13 @@ export class TaonSessionRepository extends TaonBaseRepository<TaonSessionEntity>
   ): Promise<TaonSessionEntity> {
     //#region @websqlFunc
     const session = await this.findOne({
-      select: { id: true, userId: true, revokedAt: true, expiresAt: true },
+      select: {
+        id: true,
+        userId: true,
+        revokedAt: true,
+        expiresAt: true,
+        createdAt: true,
+      },
       where: { id: sessionId, userId },
     });
     // console.log('requireActiveSession', {
@@ -148,6 +156,16 @@ export class TaonSessionRepository extends TaonBaseRepository<TaonSessionEntity>
   }
   //#endregion
 
+  private async userExists(userId: number): Promise<boolean> {
+    const user = await this.connection.manager
+      .getRepository<TaonSessionUserEntity>(TaonSessionUserEntity)
+      .findOne({
+        select: { id: true },
+        where: { id: userId },
+      });
+    return !!user;
+  }
+
   //#region throw if not authroized
   /**
    * This function is going to assign sessionId and userId to request.
@@ -233,6 +251,14 @@ export class TaonSessionRepository extends TaonBaseRepository<TaonSessionEntity>
       await this.touchSession(payload.sessionId, payload.userId, {
         skipRequireActiveSession,
       });
+    } else if (!(await this.userExists(payload.userId))) {
+      Taon.error({
+        context: 'throwIfNotAuthenticated',
+        code: HttpStatusEnum.INVALID_TOKEN,
+        message: getStatusText(HttpStatusEnum.INVALID_TOKEN),
+        status: getStatusCode(HttpStatusEnum.INVALID_TOKEN),
+      });
+      return {};
     }
     Object.assign(req, {
       userId: payload.userId,
@@ -337,6 +363,17 @@ export class TaonSessionRepository extends TaonBaseRepository<TaonSessionEntity>
       await this.touchSession(session.sessionId, session.userId, {
         refresh: true,
       });
+    } else if (!(await this.userExists(session.userId))) {
+      await this.taonSessionKvRepository.delete(payload.rtId);
+      if (opt.throwErrors) {
+        Taon.error({
+          status: getStatusCode(HttpStatusEnum.INVALID_REFRESH_TOKEN),
+          code: HttpStatusEnum.INVALID_REFRESH_TOKEN,
+          context: 'refresh deleted account',
+          message: getStatusText(HttpStatusEnum.INVALID_REFRESH_TOKEN),
+        });
+      }
+      return false;
     }
 
     // ROTATION (important)
@@ -363,4 +400,22 @@ export class TaonSessionRepository extends TaonBaseRepository<TaonSessionEntity>
     //#endregion
   }
   //#endregion
+}
+
+export const ACCOUNT_DELETION_RECENT_AUTH_MS = 5 * 60 * 1000;
+
+export function isRecentAuthentication(
+  createdAt: Date | string | undefined,
+  now = Date.now(),
+): boolean {
+  const authenticatedAt =
+    createdAt instanceof Date
+      ? createdAt.getTime()
+      : Date.parse(createdAt ?? '');
+  const age = now - authenticatedAt;
+  return (
+    Number.isFinite(authenticatedAt) &&
+    age >= 0 &&
+    age <= ACCOUNT_DELETION_RECENT_AUTH_MS
+  );
 }

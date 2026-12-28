@@ -34,7 +34,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { RouterOutlet } from '@angular/router';
+import { Router, RouterOutlet } from '@angular/router';
 import { Capacitor } from '@capacitor/core';
 import { SocialLogin } from '@capgo/capacitor-social-login';
 import { MtxLoaderModule } from '@ng-matero/extensions/loader';
@@ -195,6 +195,8 @@ export class TaonSessionComponent implements AfterViewInit, OnInit, OnDestroy {
     optional: true,
   });
 
+  protected readonly router = inject(Router);
+
   isLoggedIn$ = this.taonSessionStateService.isLoggedIn$;
 
   context$ = this.taonSessionStateService.context$; // TODO @LAST
@@ -292,6 +294,11 @@ export class TaonSessionComponent implements AfterViewInit, OnInit, OnDestroy {
     });
   }
   //#endregion
+
+  public accountDeleted(): void {
+    this.close();
+    void this.router.navigateByUrl(this.config?.login?.linkToDashboard || '/');
+  }
 
   //#region close
   protected close(): void {

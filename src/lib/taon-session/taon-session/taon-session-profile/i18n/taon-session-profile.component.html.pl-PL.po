@@ -107,6 +107,44 @@ msgstr "Adresy e-mail"
 msgid "Your email addresses:"
 msgstr "Twoje adresy e-mail:"
 
-#: src/lib/taon-session/taon-session/taon-session-profile/taon-session-profile.component.html:247
+#: src/lib/taon-session/taon-session/taon-session-profile/taon-session-profile.component.html:239
+#: src/lib/taon-session/taon-session/taon-session-profile/taon-session-profile.component.html:241
+#: src/lib/taon-session/taon-session/taon-session-profile/taon-session-profile.component.html:255
+#: src/lib/taon-session/taon-session/taon-session-profile/taon-session-profile.component.html:319
+msgid "Delete account"
+msgstr "Usuń konto"
+
+#: src/lib/taon-session/taon-session/taon-session-profile/taon-session-profile.component.html:243
+#: src/lib/taon-session/taon-session/taon-session-profile/taon-session-profile.component.html:244
+msgid "Permanently delete your account and its database and session data. This action cannot be undone. Uploaded profile-picture files and provider-side social authorizations will not be removed."
+msgstr "Trwale usuń konto oraz dane przechowywane w bazie danych i pamięci sesji. Tej czynności nie można cofnąć. Przesłane pliki zdjęcia profilowego i autoryzacje u dostawców logowania społecznościowego nie zostaną usunięte."
+
+#: src/lib/taon-session/taon-session/taon-session-profile/taon-session-profile.component.html:262
+msgid "Delete your account?"
+msgstr "Usunąć konto?"
+
+#: src/lib/taon-session/taon-session/taon-session-profile/taon-session-profile.component.html:265
+#: src/lib/taon-session/taon-session/taon-session-profile/taon-session-profile.component.html:266
+msgid "Are you sure you want to permanently delete your account? Your profile, login credentials, connected social accounts and active sessions will be permanently removed."
+msgstr "Czy na pewno chcesz trwale usunąć konto? Twój profil, dane logowania, połączone konta społecznościowe i aktywne sesje zostaną trwale usunięte."
+
+#: src/lib/taon-session/taon-session/taon-session-profile/taon-session-profile.component.html:271
+msgid "This action cannot be undone."
+msgstr "Tej czynności nie można cofnąć."
+
+#: src/lib/taon-session/taon-session/taon-session-profile/taon-session-profile.component.html:273
+#: src/lib/taon-session/taon-session/taon-session-profile/taon-session-profile.component.html:274
+msgid "Uploaded profile-picture files and provider-side social authorizations will not be removed."
+msgstr "Przesłane pliki zdjęcia profilowego i autoryzacje u dostawców logowania społecznościowego nie zostaną usunięte."
+
+#: src/lib/taon-session/taon-session/taon-session-profile/taon-session-profile.component.html:280
+msgid "Type DELETE to confirm"
+msgstr "Wpisz DELETE, aby potwierdzić"
+
+#: src/lib/taon-session/taon-session/taon-session-profile/taon-session-profile.component.html:302
+msgid "Cancel"
+msgstr "Anuluj"
+
+#: src/lib/taon-session/taon-session/taon-session-profile/taon-session-profile.component.html:331
 msgid "Logout"
 msgstr "Wyloguj się"

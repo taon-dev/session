@@ -513,6 +513,12 @@ class TaonSessionStateInstance {
   }
   //#endregion
 
+  public accountDeleted(): void {
+    this.userId.set(undefined);
+    this.state.set(TaonSessionState.LOGIN_OR_REGISTER);
+    this.refresh();
+  }
+
   //#region API / refresh
   /**
    * Reload complete authentication/session state.
@@ -676,6 +682,12 @@ export class TaonSessionStateService extends TaonBaseProvider {
     this.active?.logout(successCallback);
   }
   //#endregion
+
+  public accountDeleted(): void {
+    this.userId.set(undefined);
+    this.context.set(undefined);
+    this.active?.accountDeleted();
+  }
 
   //#region facade methods / execture action for state
   // eslint-disable-next-line @typescript-eslint/explicit-function-return-type

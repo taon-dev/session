@@ -29,3 +29,11 @@
   justify-content: flex-end;
   padding: 16px;
 }
+
+.account-deletion {
+  max-width: 640px;
+}
+
+.deletion-error {
+  color: var(--mat-sys-error);
+}

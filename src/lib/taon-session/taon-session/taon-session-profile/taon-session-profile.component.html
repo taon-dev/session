@@ -235,7 +235,91 @@
       </ul>
     </div>
   </mat-tab>
+
+  <mat-tab [label]="t.gettext('Delete account')">
+    <div class="tab-content account-deletion">
+      <h3>{{ t.gettext('Delete account') }}</h3>
+      <p class="description">
+        {{
+          t.gettext(
+            'Permanently delete your account and its database and session data. This action cannot be undone. Uploaded profile-picture files and provider-side social authorizations will not be removed.'
+          )
+        }}
+      </p>
+      <button
+        mat-flat-button
+        color="warn"
+        type="button"
+        (click)="openAccountDeletionDialog()">
+        <mat-icon>delete</mat-icon>
+        {{ t.gettext('Delete account') }}
+      </button>
+    </div>
+  </mat-tab>
 </mat-tab-group>
+
+<ng-template #accountDeletionDialog>
+  <h2 mat-dialog-title>{{ t.gettext('Delete your account?') }}</h2>
+  <mat-dialog-content>
+    <p>
+      {{
+        t.gettext(
+          'Are you sure you want to permanently delete your account? Your profile, login credentials, connected social accounts and active sessions will be permanently removed.'
+        )
+      }}
+    </p>
+    <p>{{ t.gettext('This action cannot be undone.') }}</p>
+    <p>
+      {{
+        t.gettext(
+          'Uploaded profile-picture files and provider-side social authorizations will not be removed.'
+        )
+      }}
+    </p>
+    <mat-form-field class="w-full">
+      <mat-label>{{ t.gettext('Type DELETE to confirm') }}</mat-label>
+      <input
+        matInput
+        [formControl]="deleteAccountConfirmation"
+        [disabled]="deletingAccount()"
+        autocomplete="off"
+        autocapitalize="off" />
+    </mat-form-field>
+    @if (deleteAccountError()) {
+      <p
+        class="deletion-error"
+        role="alert">
+        {{ deleteAccountError() }}
+      </p>
+    }
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button
+      mat-button
+      type="button"
+      [disabled]="deletingAccount()"
+      (click)="cancelAccountDeletion()">
+      {{ t.gettext('Cancel') }}
+    </button>
+    <button
+      mat-flat-button
+      color="warn"
+      type="button"
+      [disabled]="
+        deletingAccount() || deleteAccountConfirmation.value !== 'DELETE'
+      "
+      (click)="confirmAccountDeletion()">
+      @if (deletingAccount()) {
+        <mat-spinner
+          diameter="20"
+          aria-hidden="true" />
+      } @else {
+        <mat-icon>delete</mat-icon>
+      }
+      {{ t.gettext('Delete account') }}
+    </button>
+  </mat-dialog-actions>
+</ng-template>
 
 <mat-divider></mat-divider>
 

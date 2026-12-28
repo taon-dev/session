@@ -113,12 +113,30 @@ export class TaonSessionKvRepository extends TaonBaseKvRepository<
   //#region clear auth cookies
   public clearAuthCookies(res: express.Response): void {
     //#region @websqlFunc
-    res.cookie(this.taonSessionProvider.cookies.accessTokenCookieName, '', {
-      maxAge: 0,
-    });
-    res.cookie(this.taonSessionProvider.cookies.refreshTokenCookieName, '', {
-      maxAge: 0,
-    });
+    const pathForCookies = `/${apiPrefix}/${this.ctx.contextName}/`;
+    for (const path of [pathForCookies, '/']) {
+      res.cookie(this.taonSessionProvider.cookies.accessTokenCookieName, '', {
+        maxAge: 0,
+        path,
+      });
+      res.cookie(this.taonSessionProvider.cookies.refreshTokenCookieName, '', {
+        maxAge: 0,
+        path,
+      });
+    }
+    //#endregion
+  }
+  //#endregion
+
+  //#region delete user refresh tokens
+  public async deleteUserRefreshTokens(userId: number): Promise<void> {
+    //#region @websqlFunc
+    const entries = await this.getAllData();
+    for (const [key, session] of Object.entries(entries)) {
+      if (session?.userId === userId) {
+        await this.delete(key);
+      }
+    }
     //#endregion
   }
   //#endregion

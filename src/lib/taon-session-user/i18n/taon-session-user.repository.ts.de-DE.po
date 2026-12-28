@@ -4,15 +4,16 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: src/lib/taon-session-user/taon-session-user.repository.ts:44
+#: src/lib/taon-session-user/taon-session-user.repository.ts:57
 msgid "Username must contain between 1 and 255 characters."
 msgstr "Der Benutzername muss zwischen 1 und 255 Zeichen lang sein."
 
-#: src/lib/taon-session-user/taon-session-user.repository.ts:73
-#: src/lib/taon-session-user/taon-session-user.repository.ts:95
+#: src/lib/taon-session-user/taon-session-user.repository.ts:86
+#: src/lib/taon-session-user/taon-session-user.repository.ts:108
 msgid "This username is already taken."
 msgstr "Dieser Benutzername ist bereits vergeben."
 
-#: src/lib/taon-session-user/taon-session-user.repository.ts:84
+#: src/lib/taon-session-user/taon-session-user.repository.ts:97
+#: src/lib/taon-session-user/taon-session-user.repository.ts:153
 msgid "User not found."
 msgstr "Benutzer nicht gefunden."
